@@ -1252,6 +1252,10 @@ select option {
   transition: all var(--t-fast);
 }
 
+.topbar-quick-wrapper:empty {
+  display: none !important;
+}
+
 .topbar-quick-wrapper .quick-anchor:nth-child(1) {
   animation: quick-cascade-topbar 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
 }

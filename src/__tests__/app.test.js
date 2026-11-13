@@ -374,10 +374,14 @@ describe('alur aplikasi', () => {
     expect(container.querySelector('.toast')?.textContent).toContain('Cadangan tersimpan');
   });
 
-  it('tombol catat cepat di topbar membuka popover form ringkas', () => {
+  it('tombol catat cepat di baris navigasi saat scroll membuka popover form ringkas', async () => {
     click('.period-option');
 
-    clickText('.topbar button', '+ Pengeluaran');
+    Object.defineProperty(window, 'scrollY', { value: 120, writable: true, configurable: true });
+    window.dispatchEvent(new Event('scroll'));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    clickText('.section-nav-actions button', '+ Pengeluaran');
     expect(container.querySelector('.quick-pop #qk-amount')).not.toBeNull();
 
     setValue('#qk-note', 'kopi susu');
@@ -394,7 +398,7 @@ describe('alur aplikasi', () => {
     expect(expenseRow).toBeTruthy();
     expect(expenseRow.textContent).toContain('18.000');
 
-    clickText('.topbar button', '+ Pemasukan');
+    clickText('.section-nav-actions button', '+ Pemasukan');
     expect(container.querySelector('.quick-pop #qk-source')).not.toBeNull();
     setValue('#qk-amount', '50000');
     const incomeForm = container.querySelector('#qk-amount').closest('form');
@@ -405,11 +409,19 @@ describe('alur aplikasi', () => {
     expect(incomeRow.textContent).toContain('Uang Lembaran');
     expect(incomeRow.textContent).toContain('50.000');
 
-    clickText('.topbar button', '+ Pemasukan');
+    clickText('.section-nav-actions button', '+ Pemasukan');
     expect(container.querySelector('.quick-pop #qk-source')).toBeNull();
+
+    Object.defineProperty(window, 'scrollY', { value: 0, writable: true, configurable: true });
+    window.dispatchEvent(new Event('scroll'));
+    await new Promise((resolve) => setTimeout(resolve, 50));
   });
 
-  it('shortcut E/P membuka popover dan diabaikan saat mengetik di input', () => {
+  it('shortcut E/P membuka popover dan diabaikan saat mengetik di input', async () => {
+    Object.defineProperty(window, 'scrollY', { value: 120, writable: true, configurable: true });
+    window.dispatchEvent(new Event('scroll'));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'e' }));
     expect(container.querySelector('.quick-pop #qk-amount')).not.toBeNull();
 
@@ -423,13 +435,25 @@ describe('alur aplikasi', () => {
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'p' }));
     expect(container.querySelector('.quick-pop #qk-source')).not.toBeNull();
+
+    Object.defineProperty(window, 'scrollY', { value: 0, writable: true, configurable: true });
+    window.dispatchEvent(new Event('scroll'));
+    await new Promise((resolve) => setTimeout(resolve, 50));
   });
 
-  it('klik di luar tombol catat cepat menutup popover', () => {
-    clickText('.topbar button', '+ Pengeluaran');
+  it('klik di luar tombol catat cepat menutup popover', async () => {
+    Object.defineProperty(window, 'scrollY', { value: 120, writable: true, configurable: true });
+    window.dispatchEvent(new Event('scroll'));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    clickText('.section-nav-actions button', '+ Pengeluaran');
     expect(container.querySelector('.quick-pop')).not.toBeNull();
     document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
     expect(container.querySelector('.quick-pop')).toBeNull();
+
+    Object.defineProperty(window, 'scrollY', { value: 0, writable: true, configurable: true });
+    window.dispatchEvent(new Event('scroll'));
+    await new Promise((resolve) => setTimeout(resolve, 50));
   });
 
   it('tombol catat cepat di baris navigasi sticky saat scroll membuka popover form tanpa terpotong', async () => {
@@ -484,12 +508,20 @@ describe('alur aplikasi', () => {
     expect(container.querySelector('.toast')?.textContent).toContain('Ringkasan hari ini disalin');
     expect(writeText.mock.calls[0][0]).toContain('Belum ada pengeluaran hari ini');
 
-    clickText('.topbar button', '+ Pengeluaran');
+    Object.defineProperty(window, 'scrollY', { value: 120, writable: true, configurable: true });
+    window.dispatchEvent(new Event('scroll'));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    clickText('.section-nav-actions button', '+ Pengeluaran');
     setValue('#qk-amount', '18000');
     setSelect('#qk-wallet', 'wallet-tunai');
     const form = container.querySelector('#qk-amount').closest('form');
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     expect(container.querySelector('.week-card')?.textContent).toContain('18.000');
+
+    Object.defineProperty(window, 'scrollY', { value: 0, writable: true, configurable: true });
+    window.dispatchEvent(new Event('scroll'));
+    await new Promise((resolve) => setTimeout(resolve, 50));
 
     copyButton.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await Promise.resolve();
@@ -1177,13 +1209,21 @@ describe('fase 6: bukti catat cepat, skor kesehatan, tantangan, .ics, salin lapo
     unmount = mountApp(container);
   };
 
-  it('form catat cepat punya pilihan bukti foto khusus mode pengeluaran', () => {
-    clickText('.topbar button', '+ Pengeluaran');
+  it('form catat cepat punya pilihan bukti foto khusus mode pengeluaran', async () => {
+    Object.defineProperty(window, 'scrollY', { value: 120, writable: true, configurable: true });
+    window.dispatchEvent(new Event('scroll'));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    clickText('.section-nav-actions button', '+ Pengeluaran');
     expect(container.querySelector('.quick-pop #qk-receipt')).not.toBeNull();
 
-    clickText('.topbar button', '+ Pemasukan');
+    clickText('.section-nav-actions button', '+ Pemasukan');
     expect(container.querySelector('.quick-pop #qk-receipt')).toBeNull();
     expect(container.querySelector('.quick-pop #qk-source')).not.toBeNull();
+
+    Object.defineProperty(window, 'scrollY', { value: 0, writable: true, configurable: true });
+    window.dispatchEvent(new Event('scroll'));
+    await new Promise((resolve) => setTimeout(resolve, 50));
   });
 
   it('kartu skor kesehatan tampil di Analisis dengan 4 indikator', () => {
