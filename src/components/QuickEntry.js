@@ -82,9 +82,9 @@ export function renderQuickEntry(container, { mode = 'expense', state, update, n
     container.innerHTML = `
       <div class="quick-backdrop" id="quick-backdrop" aria-hidden="true"></div>
       <section class="card quick-form quick-pop" role="dialog" aria-modal="true" aria-label="${mode === 'expense' ? (isEn ? 'Log Expense' : 'Catat Pengeluaran') : (isEn ? 'Log Income' : 'Catat Pemasukan')}">
-        <header class="card-head">
+        <header class="card-head quick-card-head">
           <div class="quick-head-title">
-            <span class="quick-head-badge">${mode === 'expense' ? '−' : '+'}</span>
+            <span class="quick-head-badge ${mode}">${mode === 'expense' ? '−' : '+'}</span>
             <h2>
               ${mode === 'expense'
                 ? (isEn ? 'Log Expense' : 'Catat Pengeluaran')
@@ -93,7 +93,7 @@ export function renderQuickEntry(container, { mode = 'expense', state, update, n
           </div>
           <button
             type="button"
-            class="btn btn-ghost btn-sm window-close"
+            class="btn btn-ghost btn-sm window-close quick-close-btn"
             id="btn-close-quick"
             aria-label="${isEn ? 'Close quick entry' : 'Tutup form catat cepat'}"
             title="${isEn ? 'Close' : 'Tutup'}"

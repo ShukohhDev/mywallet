@@ -627,6 +627,7 @@ function mountAppShell(container, { user, onLogout }) {
   }
 
   function renderQuickAnchors() {
+    container.classList.toggle('has-quick-open', Boolean(quick));
     const showInNav = isScrolled;
     const topbarWrap = container.querySelector('#topbar-quick-wrapper');
     const navActions = container.querySelector('.section-nav-actions');

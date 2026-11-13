@@ -1256,11 +1256,11 @@ select option {
   display: none !important;
 }
 
-.topbar-quick-wrapper .quick-anchor:nth-child(1) {
+.topbar-quick-wrapper .quick-anchor:nth-child(1) > .btn-quick-action {
   animation: quick-cascade-topbar 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.topbar-quick-wrapper .quick-anchor:nth-child(2) {
+.topbar-quick-wrapper .quick-anchor:nth-child(2) > .btn-quick-action {
   animation: quick-cascade-topbar 0.26s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
 }
 
@@ -1361,11 +1361,11 @@ select option {
   animation: dock-beam-pulse 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.section-nav-actions .quick-anchor:nth-child(1) {
+.section-nav-actions .quick-anchor:nth-child(1) > .btn-quick-action {
   animation: quick-cascade-nav 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.section-nav-actions .quick-anchor:nth-child(2) {
+.section-nav-actions .quick-anchor:nth-child(2) > .btn-quick-action {
   animation: quick-cascade-nav 0.26s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
 }
 
@@ -1495,75 +1495,161 @@ select option {
   border-color: rgba(255, 255, 255, 0.16);
 }
 
-/* Quick Entry Popover, Floating Window & Anchor */
+/* =========================================================
+   QUICK ENTRY FLOATING MODAL & ANCHOR
+   ========================================================= */
+
 .quick-anchor {
   position: relative;
   display: inline-flex;
   overflow: visible;
+  transform: none !important;
+  filter: none !important;
+  contain: none !important;
+  perspective: none !important;
+}
+
+/* Stacking context elevation when quick modal is open */
+.has-quick-open .topbar,
+.has-quick-open #slot-section-nav,
+.has-quick-open .section-nav,
+.topbar:has(.quick-pop),
+#slot-section-nav:has(.quick-pop),
+.section-nav:has(.quick-pop) {
+  z-index: 9999 !important;
 }
 
 .quick-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  z-index: 95;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: rgba(8, 12, 10, 0.78) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  z-index: 10000 !important;
   animation: fade-in 0.18s ease-out both;
+  pointer-events: auto;
 }
 
-.quick-pop {
-  position: fixed;
-  top: 72px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 100;
-  width: min(520px, calc(100vw - 28px));
-  max-height: calc(100vh - 90px);
-  overflow-y: auto;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(16, 185, 129, 0.3);
-  animation: pop-in 0.20s cubic-bezier(0.16, 1, 0.3, 1) both;
+@keyframes pop-modal-center {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 16px)) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.quick-pop,
+.section-nav-actions .quick-pop {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  z-index: 10001 !important;
+  width: min(540px, calc(100vw - 32px)) !important;
+  max-height: calc(100vh - 48px) !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
   background: var(--surface) !important;
-  border: 1px solid var(--accent) !important;
-  border-radius: var(--radius);
-  padding: 18px 20px 22px;
+  border: 1.5px solid var(--accent) !important;
+  border-radius: var(--radius-lg, 16px) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(16, 185, 129, 0.4), 0 0 32px rgba(16, 185, 129, 0.18) !important;
+  padding: 22px 24px 24px !important;
+  animation: pop-modal-center 0.22s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+}
+
+.quick-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-2);
 }
 
 .quick-head-title {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+}
+
+.quick-head-title h2 {
+  font-size: 1.25rem !important;
+  font-weight: 700 !important;
+  color: var(--text) !important;
+  margin: 0 !important;
+  letter-spacing: -0.01em;
 }
 
 .quick-head-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  background: var(--accent);
-  color: #fff;
-  font-weight: 700;
-  font-size: 14px;
+  font-weight: 800;
+  font-size: 16px;
   line-height: 1;
+}
+
+.quick-head-badge.expense {
+  background: var(--danger, #ef4444);
+  color: #fff;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+}
+
+.quick-head-badge.income {
+  background: var(--accent, #10b981);
+  color: #fff;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+}
+
+.quick-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  cursor: pointer;
+  transition: all var(--t-fast);
+}
+
+.quick-close-btn:hover {
+  color: var(--text);
+  background: var(--surface-2);
 }
 
 .quick-form-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 12px;
+  gap: 12px;
+  margin-top: 18px;
   grid-column: 1 / -1;
 }
 
-.section-nav-actions .quick-pop {
-  top: 66px;
-  left: 50%;
-  transform: translateX(-50%);
-  right: auto;
-  max-height: calc(100vh - 84px);
-  overflow-y: auto;
+.quick-form-actions .btn {
+  min-height: 42px;
+}
+
+.quick-form-actions #btn-quick-submit {
+  flex: 1;
+  font-weight: 600;
+}
+
+.quick-form-actions #btn-cancel-quick {
+  padding: 0 20px;
 }
 
 .quick-form {
@@ -1822,14 +1908,17 @@ select option {
     color: var(--accent) !important;
   }
 
-  /* Posisi popover catat cepat di mobile agar tidak terpotong */
-  .quick-pop {
-    top: 56px;
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    width: min(440px, calc(100vw - 20px));
-    max-height: calc(100vh - 72px);
+  /* Posisi popover catat cepat di mobile: modal terpusat & proporsional */
+  .quick-pop,
+  .section-nav-actions .quick-pop {
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translate(-50%, -50%) !important;
+    width: min(440px, calc(100vw - 24px)) !important;
+    max-height: calc(100vh - 36px) !important;
+    padding: 18px 18px 20px !important;
   }
 
   /* Posisi tombol floating kalkulator di mobile: posisi wajar kanan bawah */
