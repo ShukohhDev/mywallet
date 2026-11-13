@@ -263,6 +263,22 @@ function sanitizeActivity(value) {
         .filter((item) => item.text !== '')
         .slice(0, MAX_ACTIVITY);
 }
+function sanitizeEndSavingsHistory(value) {
+    if (!Array.isArray(value))
+        return [];
+    return value
+        .filter((item) => !!item && typeof item === 'object')
+        .map((item, index) => ({
+            id: str(item.id, `esh-${index}`),
+            periodLabel: str(item.periodLabel, ''),
+            mode: item.mode === 'month' ? 'month' : 'week',
+            startDate: str(item.startDate, ''),
+            endDate: str(item.endDate, ''),
+            amount: Math.max(0, num(item.amount)),
+            date: str(item.date, ''),
+        }))
+        .filter((item) => item.amount >= 0);
+}
 // data lama: sisa rollover + penawaran tabungan diakumulasi jadi pot Tabungan akhir periode
 function legacyEndSavings(data) {
     let sum = Math.max(0, num(data.pendingSavings));
@@ -330,6 +346,7 @@ export function sanitize(raw) {
         activity: sanitizeActivity(data.activity),
         endSavings,
         endSavingsTargetWalletId,
+        endSavingsHistory: sanitizeEndSavingsHistory(data.endSavingsHistory),
         periodKey: /^\d{4}-\d{2}-\d{2}$/.test(periodKey) ? periodKey : '',
         shoppingList: sanitizeShoppingList(data.shoppingList),
     };

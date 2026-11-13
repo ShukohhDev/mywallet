@@ -750,7 +750,8 @@ function mountAppShell(container, { user, onLogout }) {
     }
     const tabunganBadge = container.querySelector('#tabungan-hero-badge');
     if (tabunganBadge) {
-      tabunganBadge.textContent = translate('hero.tabungan.badge', language, { count: state.wallets.length });
+      const userWalletsCount = state.wallets.filter((w) => w.id !== 'end-savings').length;
+      tabunganBadge.textContent = translate('hero.tabungan.badge', language, { count: userWalletsCount });
     }
     const laporanBadge = container.querySelector('#laporan-hero-badge');
     if (laporanBadge) {

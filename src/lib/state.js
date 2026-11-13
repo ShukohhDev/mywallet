@@ -124,6 +124,7 @@ export function initialState() {
         activity: [],
         endSavings: 0,
         endSavingsTargetWalletId: END_SAVINGS_WALLET_ID,
+        endSavingsHistory: [],
         periodKey: '',
         shoppingList: [],
     };

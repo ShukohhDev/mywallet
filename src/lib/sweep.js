@@ -74,26 +74,35 @@ export function sweepTransition(state, period) {
     const prev = previousPeriod(state.mode, period);
     const { netSwept } = calculateSweep(state, prev.startISO, prev.endISO);
     const roundedSwept = Math.round(netSwept);
-    const nextEndSavings = state.endSavings + roundedSwept;
-    const targetId = state.endSavingsTargetWalletId ?? END_SAVINGS_WALLET_ID;
-    let nextWallets = state.wallets;
-    if (targetId === END_SAVINGS_WALLET_ID) {
-        nextWallets = syncEndSavingsWallet(nextWallets, nextEndSavings, targetId);
+    const periodSaved = Math.max(0, roundedSwept + (state.endSavings || 0));
+
+    let nextHistory = Array.isArray(state.endSavingsHistory) ? [...state.endSavingsHistory] : [];
+    if (periodSaved > 0) {
+        const startObj = prev.start;
+        const endObj = prev.end;
+        const periodLabel = state.mode === 'week'
+            ? `Minggu ${startObj.getDate()} ${startObj.toLocaleDateString('id-ID', { month: 'short' })} - ${endObj.getDate()} ${endObj.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' })}`
+            : `Bulan ${startObj.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}`;
+
+        const entryId = `esh-${prev.startISO}-${prev.endISO}`;
+        nextHistory = nextHistory.filter((h) => h.id !== entryId);
+        nextHistory.unshift({
+            id: entryId,
+            periodLabel,
+            mode: state.mode,
+            startDate: prev.startISO,
+            endDate: prev.endISO,
+            amount: periodSaved,
+            date: prev.endISO,
+        });
     }
-    else {
-        const targetExists = nextWallets.some((w) => w.id === targetId);
-        if (targetExists) {
-            nextWallets = nextWallets.map((w) => w.id === targetId ? { ...w, balance: w.balance + roundedSwept } : w);
-            nextWallets = syncEndSavingsWallet(nextWallets, state.endSavings, targetId);
-        }
-        else {
-            nextWallets = syncEndSavingsWallet(nextWallets, nextEndSavings, END_SAVINGS_WALLET_ID);
-        }
-    }
+
+    const nextWallets = syncEndSavingsWallet(state.wallets, 0, END_SAVINGS_WALLET_ID);
     return {
         ...state,
         periodKey: key,
-        endSavings: nextEndSavings,
+        endSavings: 0,
+        endSavingsHistory: nextHistory,
         wallets: nextWallets,
     };
 }

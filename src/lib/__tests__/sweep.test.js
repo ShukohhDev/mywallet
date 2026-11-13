@@ -28,7 +28,7 @@ describe('sapuan akhir periode ke pot tabungan', () => {
         const state = stateWith({ mode: 'week', periodKey: CUR.startISO, endSavings: 10_000 });
         expect(sweepTransition(state, CUR)).toBe(state);
     });
-    it('sisa semua kategori periode lalu masuk ke pot', () => {
+    it('sisa semua kategori periode lalu masuk ke riwayat dan pot direset ke 0', () => {
         const state = stateWith({
             mode: 'week',
             allowance: 700_000,
@@ -43,8 +43,10 @@ describe('sapuan akhir periode ke pot tabungan', () => {
         const next = sweepTransition(state, CUR);
         expect(next.periodKey).toBe(CUR.startISO);
         // makan 210−150, transport 140−0, pulsa 35−0, nongkrong 105−50,
-        // dana darurat 49−0, ditabung 140−20, langganan 21−0 = 480.000
-        expect(next.endSavings).toBe(490_000);
+        // dana darurat 49−0, ditabung 140−20, langganan 21−0 = 480.000 + 10.000 = 490.000
+        expect(next.endSavings).toBe(0);
+        expect(next.endSavingsHistory.length).toBe(1);
+        expect(next.endSavingsHistory[0].amount).toBe(490_000);
     });
     it('belanja di luar periode sebelumnya tidak mengurangi sisa', () => {
         const state = stateWith({
@@ -55,7 +57,8 @@ describe('sapuan akhir periode ke pot tabungan', () => {
         });
         const next = sweepTransition(state, CUR);
         // semua kategori penuh (belanja 5 Okt bukan milik periode lalu)
-        expect(next.endSavings).toBe(700_000);
+        expect(next.endSavings).toBe(0);
+        expect(next.endSavingsHistory[0].amount).toBe(700_000);
     });
     it('sisa nol tidak menambah pot', () => {
         const state = stateWith({
@@ -75,15 +78,6 @@ describe('sapuan akhir periode ke pot tabungan', () => {
         expect(sweepTransition(state, CUR).endSavings).toBe(0);
     });
     it('mengurangi lebihan kategori yang melebihi batas dari sisa kategori lainnya (sesuai contoh user)', () => {
-        // 200.000 dengan:
-        // makan 73.000 (ratio 0.365), spent 80.000 -> overspent 7.000
-        // transport 42.500 (ratio 0.2125), spent 50.000 -> overspent 7.500
-        // nongkrong 52.000 (ratio 0.26), spent 35.000 -> surplus 17.000
-        // dana darurat 11.000 (ratio 0.055), spent 25.000 -> overspent 14.000
-        // tabungan 21.500 (ratio 0.1075), spent 0 -> surplus 21.500
-        // Total overspent = 7.000 + 7.500 + 14.000 = 28.500
-        // Total surplus = 17.000 + 21.500 = 38.500
-        // Bersih disapu = 38.500 - 28.500 = 10.000
         const state = stateWith({
             mode: 'week',
             allowance: 200_000,
@@ -104,14 +98,15 @@ describe('sapuan akhir periode ke pot tabungan', () => {
             ],
         });
         const next = sweepTransition(state, CUR);
-        expect(next.endSavings).toBe(10_000);
+        expect(next.endSavings).toBe(0);
+        expect(next.endSavingsHistory[0].amount).toBe(10_000);
     });
-    it('jika total lebihan lebih besar dari sisa, pot tabungan tidak berkurang di bawah 0', () => {
+    it('jika total lebihan lebih besar dari sisa, sisa disapu 0', () => {
         const state = stateWith({
             mode: 'week',
             allowance: 100_000,
             periodKey: PREV.startISO,
-            endSavings: 50_000,
+            endSavings: 0,
             categories: [
                 { id: 'makan', name: 'Makan', ratio: 0.5, builtin: true, color: '#1' },
                 { id: 'nongkrong', name: 'Nongkrong', ratio: 0.5, builtin: true, color: '#2' },
@@ -123,9 +118,9 @@ describe('sapuan akhir periode ke pot tabungan', () => {
         });
         // surplus 30.000 - overspent 40.000 = -10.000 -> disapu 0
         const next = sweepTransition(state, CUR);
-        expect(next.endSavings).toBe(50_000);
+        expect(next.endSavings).toBe(0);
     });
-    it('sapuan akhir periode masuk ke dompet pilihan pengguna (misal Rekening bank)', () => {
+    it('sapuan akhir periode masuk ke riwayat tabungan akhir periode tanpa merubah saldo dompet lain', () => {
         const state = stateWith({
             mode: 'week',
             allowance: 700_000,
@@ -141,11 +136,11 @@ describe('sapuan akhir periode ke pot tabungan', () => {
             ],
         });
         const next = sweepTransition(state, CUR);
-        // netSwept = 550.000 (700.000 alokasi − 150.000 belanja)
-        // saldo rekening bank bertambah 100.000 + 550.000 = 650.000
+        // Saldo dompet rekening tetap utuh
         const rekening = next.wallets.find((w) => w.id === 'wallet-rekening');
-        expect(rekening?.balance).toBe(650_000);
-        expect(next.endSavings).toBe(560_000);
+        expect(rekening?.balance).toBe(100_000);
+        expect(next.endSavings).toBe(0);
+        expect(next.endSavingsHistory[0].amount).toBe(560_000);
     });
 });
 describe('derive tanpa rollover', () => {

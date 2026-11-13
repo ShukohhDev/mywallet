@@ -67,6 +67,28 @@ export function renderAllocationEditor(container, { state, update, onDone, lang 
   const off = Object.fromEntries(
     state.categories.filter((category) => category.off).map((category) => [category.id, true])
   );
+
+  function balanceDraft(draftObj, activeRows) {
+    if (!activeRows || activeRows.length === 0) return;
+    const currentTotal = activeRows.reduce((sum, r) => sum + pctOf(draftObj[r.id] ?? '0'), 0);
+    if (currentTotal <= 0) return;
+    const delta = Math.round((100 - currentTotal) * 10) / 10;
+    if (Math.abs(delta) > 0.001 && Math.abs(delta) <= 1.0) {
+      let maxRow = activeRows[0];
+      let maxVal = -1;
+      for (const r of activeRows) {
+        const val = pctOf(draftObj[r.id] ?? '0');
+        if (val > maxVal) {
+          maxVal = val;
+          maxRow = r;
+        }
+      }
+      const adjusted = Math.max(0, Math.round((pctOf(draftObj[maxRow.id] ?? '0') + delta) * 10) / 10);
+      draftObj[maxRow.id] = fmtPct(adjusted);
+    }
+  }
+
+  balanceDraft(draft, rows.filter((r) => !off[r.id]));
   let newName = '';
 
   const activeProfile = findProfile(state.profile);
@@ -82,6 +104,23 @@ export function renderAllocationEditor(container, { state, update, onDone, lang 
     for (const row of rows) {
       if (row.id === exceptId || off[row.id]) continue;
       draft[row.id] = fmtPct(pctOf(draft[row.id] ?? '0') * factor);
+    }
+    const otherActiveRows = rows.filter((r) => r.id !== exceptId && !off[r.id]);
+    const targetSum = Math.round((100 - pct(exceptId)) * 10) / 10;
+    const currentOtherSum = otherActiveRows.reduce((sum, r) => sum + pctOf(draft[r.id] ?? '0'), 0);
+    const delta = Math.round((targetSum - currentOtherSum) * 10) / 10;
+    if (Math.abs(delta) > 0.001 && Math.abs(delta) <= 1.0 && otherActiveRows.length > 0) {
+      let maxRow = otherActiveRows[0];
+      let maxVal = -1;
+      for (const r of otherActiveRows) {
+        const val = pctOf(draft[r.id] ?? '0');
+        if (val > maxVal) {
+          maxVal = val;
+          maxRow = r;
+        }
+      }
+      const adjusted = Math.max(0, Math.round((pctOf(draft[maxRow.id] ?? '0') + delta) * 10) / 10);
+      draft[maxRow.id] = fmtPct(adjusted);
     }
   }
 
@@ -156,7 +195,7 @@ export function renderAllocationEditor(container, { state, update, onDone, lang 
   }
 
   function save() {
-    const activeSum = rows.reduce((total, row) => (off[row.id] ? total : total + pct(row.id)), 0);
+    const activeSum = Math.round(rows.reduce((total, row) => (off[row.id] ? total : total + pct(row.id)), 0) * 10) / 10;
     const sumOk = Math.abs(activeSum - 100) <= 0.1;
     if (!sumOk || activeSum <= 0) return;
     update((s) => {
@@ -190,11 +229,12 @@ export function renderAllocationEditor(container, { state, update, onDone, lang 
       if (category) draft[row.id] = fmtPct(category.ratio * 100);
       delete off[row.id];
     });
+    balanceDraft(draft, rows.filter((r) => !off[r.id]));
     render();
   }
 
   function render() {
-    const activeSum = rows.reduce((total, row) => (off[row.id] ? total : total + pct(row.id)), 0);
+    const activeSum = Math.round(rows.reduce((total, row) => (off[row.id] ? total : total + pct(row.id)), 0) * 10) / 10;
     const sumOk = Math.abs(activeSum - 100) <= 0.1;
     const remaining = Math.round((100 - activeSum) * 10) / 10;
 
@@ -433,7 +473,7 @@ export function renderAllocationEditor(container, { state, update, onDone, lang 
       input.addEventListener('input', (e) => {
         const id = input.dataset.id;
         draft[id] = e.target.value;
-        const activeSum = rows.reduce((total, row) => (off[row.id] ? total : total + pct(row.id)), 0);
+        const activeSum = Math.round(rows.reduce((total, row) => (off[row.id] ? total : total + pct(row.id)), 0) * 10) / 10;
         const sumOk = Math.abs(activeSum - 100) <= 0.1;
         const remaining = Math.round((100 - activeSum) * 10) / 10;
 

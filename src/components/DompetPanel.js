@@ -107,7 +107,8 @@ export function renderDompetPanel(container, { state, getState, update, lang = '
   function render() {
     const s = getCurrentState() || {};
     const wallets = Array.isArray(s.wallets) ? s.wallets : [];
-    const total = wallets.reduce((sum, wallet) => sum + (wallet ? wallet.balance : 0), 0);
+    const visibleWallets = wallets.filter((w) => w && w.id !== END_SAVINGS_WALLET_ID);
+    const total = visibleWallets.reduce((sum, wallet) => sum + (wallet ? wallet.balance : 0), 0);
     const inUsd = currency === 'usd' && rateInfo.rate > 0;
 
     const existingPanel = container.querySelector('.dompet-panel');
@@ -139,14 +140,13 @@ export function renderDompetPanel(container, { state, getState, update, lang = '
       // 3. Remove deleted rows
       existingGoalList.querySelectorAll('.ob-row').forEach((row) => {
         const rowId = row.getAttribute('data-id');
-        if (!wallets.some((w) => w.id === rowId)) {
+        if (!visibleWallets.some((w) => w.id === rowId)) {
           row.remove();
         }
       });
 
       // 4. Update existing rows or append new ones
-      wallets.forEach((wallet) => {
-        const isEnd = wallet.id === END_SAVINGS_WALLET_ID;
+      visibleWallets.forEach((wallet) => {
         const isTarget = (s.endSavingsTargetWalletId ?? END_SAVINGS_WALLET_ID) === wallet.id;
         let row = existingGoalList.querySelector(`.ob-row[data-id="${wallet.id}"]`);
 
@@ -161,22 +161,18 @@ export function renderDompetPanel(container, { state, getState, update, lang = '
           }
           const actionsEl = row.querySelector('.ob-actions');
           if (actionsEl) {
-            actionsEl.innerHTML = isEnd
-              ? `<span class="badge" style="font-size: 0.75rem; padding: 4px 8px;">
-                  ${isTarget ? translate('dompet.autoBadge', lang) : translate('dompet.specialBadge', lang)}
-                </span>`
-              : `
-                ${
-                  isTarget
-                    ? `<span class="badge badge-accent" style="font-size: 0.75rem; padding: 4px 8px; margin-right: 4px;">
-                        ${translate('dompet.savingsTargetBadge', lang)}
-                      </span>`
-                    : ''
-                }
-                <button type="button" class="btn btn-ghost btn-sm btn-danger btn-delete-w">
-                  ${translate('dompet.deleteBtn', lang)}
-                </button>
-              `;
+            actionsEl.innerHTML = `
+              ${
+                isTarget
+                  ? `<span class="badge badge-accent" style="font-size: 0.75rem; padding: 4px 8px; margin-right: 4px;">
+                      ${translate('dompet.savingsTargetBadge', lang)}
+                    </span>`
+                  : ''
+              }
+              <button type="button" class="btn btn-ghost btn-sm btn-danger btn-delete-w">
+                ${translate('dompet.deleteBtn', lang)}
+              </button>
+            `;
             actionsEl.querySelector('.btn-delete-w')?.addEventListener('click', () => {
               removeWallet(wallet.id);
             });
@@ -190,7 +186,6 @@ export function renderDompetPanel(container, { state, getState, update, lang = '
                 class="input input-name"
                 aria-label="${isEn ? `Wallet name ${wallet.name}` : `Nama dompet ${wallet.name}`}"
                 value="${escapeHtml(wallet.name)}"
-                ${isEnd ? 'readonly' : ''}
               />
               <input
                 type="text"
@@ -201,23 +196,15 @@ export function renderDompetPanel(container, { state, getState, update, lang = '
               />
               <div class="ob-actions">
                 ${
-                  isEnd
-                    ? `<span class="badge" style="font-size: 0.75rem; padding: 4px 8px;">
-                        ${isTarget ? translate('dompet.autoBadge', lang) : translate('dompet.specialBadge', lang)}
+                  isTarget
+                    ? `<span class="badge badge-accent" style="font-size: 0.75rem; padding: 4px 8px; margin-right: 4px;">
+                        ${translate('dompet.savingsTargetBadge', lang)}
                       </span>`
-                    : `
-                      ${
-                        isTarget
-                          ? `<span class="badge badge-accent" style="font-size: 0.75rem; padding: 4px 8px; margin-right: 4px;">
-                              ${translate('dompet.savingsTargetBadge', lang)}
-                            </span>`
-                          : ''
-                      }
-                      <button type="button" class="btn btn-ghost btn-sm btn-danger btn-delete-w">
-                        ${translate('dompet.deleteBtn', lang)}
-                      </button>
-                    `
+                    : ''
                 }
+                <button type="button" class="btn btn-ghost btn-sm btn-danger btn-delete-w">
+                  ${translate('dompet.deleteBtn', lang)}
+                </button>
               </div>
             </article>
           `;
@@ -243,8 +230,7 @@ export function renderDompetPanel(container, { state, getState, update, lang = '
       return;
     }
 
-    const walletsHtml = wallets.map((wallet) => {
-      const isEnd = wallet.id === END_SAVINGS_WALLET_ID;
+    const walletsHtml = visibleWallets.map((wallet) => {
       const isTarget = (s.endSavingsTargetWalletId ?? END_SAVINGS_WALLET_ID) === wallet.id;
 
       return `
@@ -253,8 +239,6 @@ export function renderDompetPanel(container, { state, getState, update, lang = '
             class="input input-name"
             aria-label="${isEn ? `Wallet name ${wallet.name}` : `Nama dompet ${wallet.name}`}"
             value="${escapeHtml(wallet.name)}"
-            ${isEnd ? 'readonly' : ''}
-            title="${isEnd ? (isEn ? 'Wallet automatically linked to End-of-period Savings' : 'Dompet otomatis terhubung ke Tabungan Akhir Periode') : ''}"
           />
           <input
             type="text"
@@ -265,23 +249,15 @@ export function renderDompetPanel(container, { state, getState, update, lang = '
           />
           <div class="ob-actions">
             ${
-              isEnd
-                ? `<span class="badge" style="font-size: 0.75rem; padding: 4px 8px;">
-                    ${isTarget ? translate('dompet.autoBadge', lang) : translate('dompet.specialBadge', lang)}
+              isTarget
+                ? `<span class="badge badge-accent" style="font-size: 0.75rem; padding: 4px 8px; margin-right: 4px;">
+                    ${translate('dompet.savingsTargetBadge', lang)}
                   </span>`
-                : `
-                  ${
-                    isTarget
-                      ? `<span class="badge badge-accent" style="font-size: 0.75rem; padding: 4px 8px; margin-right: 4px;">
-                          ${translate('dompet.savingsTargetBadge', lang)}
-                        </span>`
-                      : ''
-                  }
-                  <button type="button" class="btn btn-ghost btn-sm btn-danger btn-delete-w">
-                    ${translate('dompet.deleteBtn', lang)}
-                  </button>
-                `
+                : ''
             }
+            <button type="button" class="btn btn-ghost btn-sm btn-danger btn-delete-w">
+              ${translate('dompet.deleteBtn', lang)}
+            </button>
           </div>
         </article>
       `;

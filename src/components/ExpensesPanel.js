@@ -75,6 +75,10 @@ export function renderExpensesPanel(container, { state, getState, update, notify
   function submit(e) {
     if (e) e.preventDefault();
     if (amount <= 0) return;
+    if (!walletId) {
+      notify?.(translate('expenses.walletRequired', lang), { error: true });
+      return;
+    }
     const { goalId, wishlistId } = resolveTarget();
     const s = getCurrentState();
 

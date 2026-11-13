@@ -1,12 +1,14 @@
 /**
  * Quick Expense / Income Entry Popover (Pure Vanilla JS)
  */
-import { INCOME_SOURCES, SAVINGS_CATEGORY, primaryGoal, isSavingsOrEmergencyCategory } from '../lib/state.js';
+import { INCOME_SOURCES, SAVINGS_CATEGORY, primaryGoal, isSavingsOrEmergencyCategory, END_SAVINGS_WALLET_ID } from '../lib/state.js';
 import { formatIDR, todayISO } from '../lib/money.js';
 import { uid } from '../lib/id.js';
 import { deleteReceipt, saveReceipt } from '../lib/receipts.js';
 import { escapeHtml } from '../lib/dom.js';
 import { bindMoneyInput } from './MoneyInput.js';
+import { applyDestination, parseDestination } from '../lib/destination.js';
+import { translate } from '../lib/i18n.js';
 
 const CLOSE_ICON = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" /></svg>`;
 
@@ -19,6 +21,7 @@ export function renderQuickEntry(container, { mode = 'expense', state, update, n
 
   let categoryId = allocatedCategories[0]?.id ?? state.categories[0]?.id ?? 'makan';
   let source = INCOME_SOURCES[0];
+  let destKey = 'jajan';
   let note = '';
   let amount = 0;
   let walletId = '';
@@ -29,6 +32,10 @@ export function renderQuickEntry(container, { mode = 'expense', state, update, n
     event.preventDefault();
     if (amount <= 0) return;
     if (mode === 'expense') {
+      if (!walletId) {
+        notify?.(translate('expenses.walletRequired', lang), { error: true });
+        return;
+      }
       const isSavings = isSavingsOrEmergencyCategory(categoryId, state.categories);
       const expense = {
         id: uid('exp'),
@@ -58,8 +65,12 @@ export function renderQuickEntry(container, { mode = 'expense', state, update, n
       receiptId = null;
       walletId = '';
     } else {
-      const income = { id: uid('inc'), date, source, amount };
-      update((s) => ({ ...s, incomes: [income, ...s.incomes] }));
+      const destination = parseDestination(destKey);
+      const income = { id: uid('inc'), date, source, amount, destination };
+      update((s) => {
+        const afterDest = applyDestination(s, destination, amount);
+        return { ...afterDest, incomes: [income, ...afterDest.incomes] };
+      });
       notify?.(isEn ? 'Income recorded' : 'Pemasukan dicatat');
     }
     amount = 0;
@@ -122,13 +133,27 @@ export function renderQuickEntry(container, { mode = 'expense', state, update, n
                 `).join('')}
               </select>
             </div>
+            <div class="field">
+              <label for="qk-dest">${translate('income.destLabel', lang)}</label>
+              <select id="qk-dest" class="input" title="${isEn ? 'Select Income Destination' : 'Pilih Tujuan Pemasukan'}">
+                <option value="jajan"${destKey === 'jajan' ? ' selected' : ''}>${isEn ? 'Pocket money budget' : 'Uang jajan'}</option>
+                <option value="pot"${destKey === 'pot' ? ' selected' : ''}>${isEn ? 'Savings Wallet' : 'Saku Tabungan'}</option>
+                ${state.wallets
+                  .filter((wallet) => wallet.id !== END_SAVINGS_WALLET_ID)
+                  .map((w) => `
+                    <option value="wallet:${escapeHtml(w.id)}"${destKey === `wallet:${w.id}` ? ' selected' : ''}>
+                      ${escapeHtml(w.name)} (${formatIDR(w.balance)})
+                    </option>
+                  `).join('')}
+              </select>
+            </div>
           `}
 
           ${mode === 'expense' ? `
             <div class="field">
-              <label for="qk-wallet">${isEn ? 'Wallet / Source' : 'Sumber dana / Dompet'}</label>
-              <select id="qk-wallet" class="input" title="${isEn ? 'Select Wallet' : 'Pilih Dompet / E-Wallet'}">
-                <option value="">${isEn ? 'Do not deduct wallet' : 'Tanpa potong dompet'}</option>
+              <label for="qk-wallet">${isEn ? 'Spending Option / Wallet' : 'Opsi pengeluaran / Dompet'}</label>
+              <select id="qk-wallet" class="input" title="${isEn ? 'Select Spending Option' : 'Pilih Opsi Pengeluaran'}">
+                <option value="">${translate('expenses.walletNoneOption', lang)}</option>
                 ${state.wallets.map((wallet) => `
                   <option value="${escapeHtml(wallet.id)}"${wallet.id === walletId ? ' selected' : ''}>
                     ${escapeHtml(wallet.name)} (${isEn ? 'Balance:' : 'Saldo:'} ${formatIDR(wallet.balance)})
@@ -209,6 +234,11 @@ export function renderQuickEntry(container, { mode = 'expense', state, update, n
     const sourceSel = container.querySelector('#qk-source');
     sourceSel?.addEventListener('change', (e) => {
       source = e.target.value;
+    });
+
+    const destSel = container.querySelector('#qk-dest');
+    destSel?.addEventListener('change', (e) => {
+      destKey = e.target.value;
     });
 
     const walletSel = container.querySelector('#qk-wallet');

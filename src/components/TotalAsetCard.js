@@ -12,10 +12,14 @@ export function renderTotalAsetCard(container, { state, lang = 'id' }) {
   let visible = loadPrefs().asetVisible ?? true;
 
   function render() {
-    const total = state.wallets.reduce((sum, wallet) => sum + wallet.balance, 0);
+    const historyTotal = Array.isArray(state.endSavingsHistory)
+      ? state.endSavingsHistory.reduce((sum, h) => sum + (h.amount || 0), 0)
+      : 0;
+    const total = state.wallets.reduce((sum, wallet) => sum + wallet.balance, 0) + historyTotal;
     const titleText = translate('aset.title', lang);
     const emptyText = translate('aset.empty', lang);
-    const walletsText = translate('aset.walletsPrefix', lang, { count: state.wallets.length });
+    const userWalletsCount = state.wallets.filter((w) => w.id !== 'end-savings').length;
+    const walletsText = translate('aset.walletsPrefix', lang, { count: userWalletsCount });
     const hideText = translate('aset.hide', lang);
     const showText = translate('aset.show', lang);
 
