@@ -80,13 +80,17 @@ export function renderQuickEntry(container, { mode = 'expense', state, update, n
 
   function render() {
     container.innerHTML = `
-      <section class="card quick-form quick-pop">
+      <div class="quick-backdrop" id="quick-backdrop" aria-hidden="true"></div>
+      <section class="card quick-form quick-pop" role="dialog" aria-modal="true" aria-label="${mode === 'expense' ? (isEn ? 'Log Expense' : 'Catat Pengeluaran') : (isEn ? 'Log Income' : 'Catat Pemasukan')}">
         <header class="card-head">
-          <h2>
-            ${mode === 'expense'
-              ? (isEn ? 'Log Expense' : 'Catat Pengeluaran')
-              : (isEn ? 'Log Income' : 'Catat Pemasukan')}
-          </h2>
+          <div class="quick-head-title">
+            <span class="quick-head-badge">${mode === 'expense' ? '−' : '+'}</span>
+            <h2>
+              ${mode === 'expense'
+                ? (isEn ? 'Log Expense' : 'Catat Pengeluaran')
+                : (isEn ? 'Log Income' : 'Catat Pemasukan')}
+            </h2>
+          </div>
           <button
             type="button"
             class="btn btn-ghost btn-sm window-close"
@@ -207,17 +211,30 @@ export function renderQuickEntry(container, { mode = 'expense', state, update, n
             </div>
           ` : ''}
 
-          <button type="submit" class="btn btn-primary" id="btn-quick-submit">
-            ${mode === 'expense'
-              ? (isEn ? 'Record Expense' : 'Catat pengeluaran')
-              : (isEn ? 'Record Income' : 'Catat pemasukan')}
-          </button>
+          <div class="form-actions quick-form-actions">
+            <button type="submit" class="btn btn-primary" id="btn-quick-submit">
+              ${mode === 'expense'
+                ? (isEn ? 'Record Expense' : 'Catat pengeluaran')
+                : (isEn ? 'Record Income' : 'Catat pemasukan')}
+            </button>
+            <button type="button" class="btn btn-ghost" id="btn-cancel-quick">
+              ${isEn ? 'Cancel' : 'Batal'}
+            </button>
+          </div>
         </form>
       </section>
     `;
 
     // Listeners
+    container.querySelector('#quick-backdrop')?.addEventListener('click', () => {
+      onClose?.();
+    });
+
     container.querySelector('#btn-close-quick')?.addEventListener('click', () => {
+      onClose?.();
+    });
+
+    container.querySelector('#btn-cancel-quick')?.addEventListener('click', () => {
       onClose?.();
     });
 

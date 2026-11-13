@@ -631,7 +631,10 @@ function mountAppShell(container, { user, onLogout }) {
     const topbarWrap = container.querySelector('#topbar-quick-wrapper');
     const navActions = container.querySelector('.section-nav-actions');
 
-    if (topbarWrap) {
+    if (!showInNav && topbarWrap) {
+      topbarWrap.innerHTML = renderQuickButtonsHtml('topbar-quick');
+      bindQuickButtons(topbarWrap);
+    } else if (topbarWrap) {
       topbarWrap.innerHTML = '';
     }
 
@@ -640,9 +643,6 @@ function mountAppShell(container, { user, onLogout }) {
       bindQuickButtons(navActions);
     } else if (navActions) {
       navActions.innerHTML = '';
-      if (!showInNav && quick) {
-        quick = null;
-      }
     }
   }
 
@@ -1150,31 +1150,23 @@ function mountAppShell(container, { user, onLogout }) {
     const key = event.key.toLowerCase();
     if (key === 'e') {
       event.preventDefault();
-      if (isScrolled) {
-        toggleQuick('expense');
-      } else {
-        togglePanel('nav-catat');
-        setTimeout(() => {
-          container.querySelector('#exp-amount')?.focus();
-        }, 50);
-      }
+      toggleQuick('expense');
     } else if (key === 'p') {
       event.preventDefault();
-      if (isScrolled) {
-        toggleQuick('income');
-      } else {
-        togglePanel('nav-catat');
-        setTimeout(() => {
-          container.querySelector('#inc-amount')?.focus();
-        }, 50);
-      }
+      toggleQuick('income');
     }
   };
   window.addEventListener('keydown', onGlobalKeyDown);
 
   const onGlobalMouseDown = (event) => {
     if (!quick) return;
-    const anchor = event.target?.closest?.('.quick-anchor');
+    const target = event.target;
+    if (target?.classList?.contains('quick-backdrop')) {
+      quick = null;
+      renderQuickAnchors();
+      return;
+    }
+    const anchor = target?.closest?.('.quick-anchor');
     if (!anchor) {
       quick = null;
       renderQuickAnchors();
