@@ -1,17 +1,17 @@
-/**
- * Total Assets Summary Card (Pure Vanilla JS)
- */
-import { formatIDR } from '../lib/money.js';
-import { loadPrefs, savePrefs } from '../lib/prefs.js';
-import { translate } from '../lib/i18n.js';
-import { EYE_OFF, EYE_OPEN } from './icons.js';
+import type { AppState, Language } from '../types/finance';
+import { translate } from '../lib/i18n';
+import { formatIDR } from '../lib/money';
+import { loadPrefs, savePrefs } from '../lib/prefs';
+import { EYE_OFF, EYE_OPEN } from './icons';
 
-export function renderTotalAsetCard(container, { state, lang = 'id' }) {
+export function renderTotalAsetCard(
+  container: HTMLElement | null,
+  { state, lang = 'id' }: { state: Pick<AppState, 'wallets' | 'endSavingsHistory'>; lang?: Language },
+): void {
   if (!container) return;
-
   let visible = loadPrefs().asetVisible ?? true;
 
-  function render() {
+  function render(): void {
     const historyTotal = Array.isArray(state.endSavingsHistory)
       ? state.endSavingsHistory.reduce((sum, h) => sum + (h.amount || 0), 0)
       : 0;
@@ -23,7 +23,7 @@ export function renderTotalAsetCard(container, { state, lang = 'id' }) {
     const hideText = translate('aset.hide', lang);
     const showText = translate('aset.show', lang);
 
-    container.innerHTML = `
+    container!.innerHTML = `
       <section class="card aset-card" aria-label="${titleText}">
         <header class="card-head">
           <div>
@@ -45,7 +45,7 @@ export function renderTotalAsetCard(container, { state, lang = 'id' }) {
       </section>
     `;
 
-    container.querySelector('.aset-eye')?.addEventListener('click', () => {
+    container!.querySelector('.aset-eye')?.addEventListener('click', () => {
       visible = !visible;
       savePrefs({ asetVisible: visible });
       render();

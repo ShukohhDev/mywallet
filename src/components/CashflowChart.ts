@@ -8,14 +8,16 @@ import { loadPrefs, savePrefs } from '../lib/prefs.js';
 import { formatIDR } from '../lib/money.js';
 import { escapeHtml } from '../lib/dom.js';
 
-export function renderCashflowChart(container, { state, derived, lang = 'id' }) {
+import type { AppState, Language } from '../types/finance';
+import type { DerivedState } from '../lib/derive';
+export function renderCashflowChart(container: HTMLElement | null, { state, derived, lang = 'id' }: { state: AppState; derived: DerivedState; lang?: Language }) {
   if (!container) return;
   const isEn = lang === 'en';
 
   const prefs = loadPrefs();
   let view = prefs.view || 'month';
   let chartType = prefs.chartType || 'bar';
-  let chartInstance = null;
+  let chartInstance: Chart | null = null;
 
   function render() {
     if (chartInstance) {

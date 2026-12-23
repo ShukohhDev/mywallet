@@ -1,7 +1,7 @@
-/**
- * Progress Bar (Pure Vanilla JS)
- */
-export function renderProgressBar(container, { percent = 0, color = 'var(--accent)', height = 8 }) {
+export function renderProgressBar(
+  container: HTMLElement | null,
+  { percent = 0, color = 'var(--accent)', height = 8 }: { percent?: number; color?: string; height?: number },
+): void {
   if (!container) return;
   const clamped = Math.min(100, Math.max(0, percent));
   container.innerHTML = `

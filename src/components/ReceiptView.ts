@@ -4,13 +4,14 @@
 import { getReceipt } from '../lib/receipts.js';
 import { lockBodyScroll } from '../lib/scrollLock.js';
 
-export function renderReceiptView(container, { id, lang = 'id' }) {
+import type { Language } from '../types/finance';
+export function renderReceiptView(container: HTMLElement | null, { id, lang = 'id' }: { id: string; lang?: Language }) {
   if (!container || !id) return;
   const isEn = lang === 'en';
 
-  let url = null;
+  let url: string | null = null;
   let missing = false;
-  let unlockScroll = null;
+  let unlockScroll: (() => void) | null = null;
 
   function cleanup() {
     if (url) {

@@ -38,7 +38,10 @@ const CLOUD_ICON = `
   </svg>
 `;
 
-export function renderDataControls(container, {
+import type { AppState, Language } from '../types/finance';
+import type { CloudStatus } from '../store';
+import type { NotifyFn } from '../types/ui';
+export function renderDataControls(container: HTMLElement | null, {
   state,
   saved,
   onImport,
@@ -49,6 +52,17 @@ export function renderDataControls(container, {
   onSyncNow,
   onPullNow,
   lang = 'id',
+}: {
+  state: AppState;
+  saved?: boolean;
+  onImport?: (s: AppState) => void;
+  onReset?: () => void;
+  notify?: NotifyFn;
+  cloudStatus?: CloudStatus;
+  lastSyncTime?: string | null;
+  onSyncNow?: () => Promise<boolean>;
+  onPullNow?: () => Promise<boolean>;
+  lang?: Language;
 }) {
   if (!container) return;
   const isEn = lang === 'en';

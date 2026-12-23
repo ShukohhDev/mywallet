@@ -1,11 +1,17 @@
-/**
- * Mini Calendar Day Picker (Pure Vanilla JS)
- */
-import { escapeHtml } from '../lib/dom.js';
+import type { Language } from '../types/finance';
+import { escapeHtml } from '../lib/dom';
 
 const DAYS = Array.from({ length: 31 }, (_, index) => index + 1);
 
-export function renderMiniCalendar(container, { id = 'due-day', value = 1, onChange, lang = 'id' }) {
+export function renderMiniCalendar(
+  container: HTMLElement | null,
+  {
+    id = 'due-day',
+    value = 1,
+    onChange,
+    lang = 'id',
+  }: { id?: string; value?: number; onChange?: (day: number) => void; lang?: Language },
+): void {
   if (!container) return;
   const isEn = lang === 'en';
 
@@ -15,7 +21,8 @@ export function renderMiniCalendar(container, { id = 'due-day', value = 1, onCha
         ${isEn ? 'Due date (1-31)' : 'Tgl jatuh tempo (1-31)'}
       </label>
       <div id="${escapeHtml(id)}" class="mini-cal" role="radiogroup" aria-labelledby="${escapeHtml(id)}-label">
-        ${DAYS.map((day) => `
+        ${DAYS.map(
+          (day) => `
           <button
             type="button"
             data-day="${day}"
@@ -26,16 +33,16 @@ export function renderMiniCalendar(container, { id = 'due-day', value = 1, onCha
           >
             ${day}
           </button>
-        `).join('')}
+        `,
+        ).join('')}
       </div>
     </div>
   `;
 
-  container.querySelectorAll('.mini-day').forEach((btn) => {
+  container.querySelectorAll<HTMLButtonElement>('.mini-day').forEach((btn) => {
     btn.addEventListener('click', () => {
       const day = Number(btn.dataset.day);
       onChange?.(day);
     });
   });
 }
-

@@ -1,9 +1,8 @@
-/**
- * Activity Log Panel Component (Pure Vanilla JS)
- */
-import { escapeHtml } from '../lib/dom.js';
+import type { AppState, Language } from '../types/finance';
+import type { ActivityKind } from '../lib/activity';
+import { escapeHtml } from '../lib/dom';
 
-function formatTime(ts, lang) {
+function formatTime(ts: number, lang: Language): string {
   if (!Number.isFinite(ts) || ts <= 0) return '-';
   return new Date(ts).toLocaleString(lang === 'en' ? 'en-US' : 'id-ID', {
     day: 'numeric',
@@ -13,7 +12,7 @@ function formatTime(ts, lang) {
   });
 }
 
-function getKindLabel(kind, lang) {
+function getKindLabel(kind: ActivityKind, lang: Language): string {
   if (lang === 'en') {
     switch (kind) {
       case 'pemasukan': return 'Income';
@@ -30,18 +29,25 @@ function getKindLabel(kind, lang) {
   }
 }
 
-export function renderActivityPanel(container, { state, lang = 'id' }) {
+export function renderActivityPanel(
+  container: HTMLElement | null,
+  { state, lang = 'id' }: { state: Pick<AppState, 'activity'>; lang?: Language },
+): void {
   if (!container) return;
   const isEn = lang === 'en';
   const items = state.activity || [];
 
-  const listHtml = items.map((item) => `
+  const listHtml = items
+    .map(
+      (item) => `
     <li class="activity-item">
       <span class="activity-kind activity-${escapeHtml(item.kind)}">${escapeHtml(getKindLabel(item.kind, lang))}</span>
       <span class="activity-text">${escapeHtml(item.text)}</span>
       <span class="activity-time muted small">${escapeHtml(formatTime(item.ts, lang))}</span>
     </li>
-  `).join('');
+  `,
+    )
+    .join('');
 
   container.innerHTML = `
     <section class="card activity-panel">
@@ -63,4 +69,3 @@ export function renderActivityPanel(container, { state, lang = 'id' }) {
     </section>
   `;
 }
-

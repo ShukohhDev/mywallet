@@ -7,12 +7,14 @@ import { formatIDR } from '../lib/money.js';
 import { roundTo500 } from '../lib/allocation.js';
 import { escapeHtml } from '../lib/dom.js';
 
-export function renderAllocationDonut(container, { state, derived, lang = 'id' }) {
+import type { AppState, Language } from '../types/finance';
+import type { DerivedState } from '../lib/derive';
+export function renderAllocationDonut(container: HTMLElement | null, { state, derived, lang = 'id' }: { state: AppState; derived: DerivedState; lang?: Language }) {
   if (!container) return;
   const isEn = lang === 'en';
 
-  let viewMode = 'bar'; // 'bar' | 'donut'
-  let chartInstance = null;
+  let viewMode: 'bar' | 'donut' = 'bar'; // 'bar' | 'donut'
+  let chartInstance: Chart | null = null;
 
   function render() {
     if (chartInstance) {

@@ -7,7 +7,9 @@ import { formatIDR, roundTo500 } from '../lib/money.js';
 const ALLOWANCE_STEPS = [0, -30, -20, -10, 10, 20, 30];
 const PACE_STEPS = [-30, -20, -10, 0, 10, 20];
 
-export function renderWhatIfPanel(container, { state, derived, lang = 'id' }) {
+import type { AppState, Language } from '../types/finance';
+import type { DerivedState } from '../lib/derive';
+export function renderWhatIfPanel(container: (HTMLElement & { _whatifAllowance?: number; _whatifPace?: number }) | null, { state, derived, lang = 'id' }: { state: AppState; derived: DerivedState; lang?: Language }) {
   if (!container) return;
   const isEn = lang === 'en';
 
@@ -118,13 +120,13 @@ export function renderWhatIfPanel(container, { state, derived, lang = 'id' }) {
     `;
 
     container.querySelector('#whatif-allowance')?.addEventListener('change', (e) => {
-      allowancePct = Number(e.target.value);
+      allowancePct = Number((e.target as HTMLSelectElement).value);
       container._whatifAllowance = allowancePct;
       render();
     });
 
     container.querySelector('#whatif-pace')?.addEventListener('change', (e) => {
-      pacePct = Number(e.target.value);
+      pacePct = Number((e.target as HTMLSelectElement).value);
       container._whatifPace = pacePct;
       render();
     });

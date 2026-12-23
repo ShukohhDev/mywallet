@@ -1,9 +1,11 @@
-/**
- * Savings Tips Panel (Pure Vanilla JS)
- */
-import { escapeHtml } from '../lib/dom.js';
+import type { Language } from '../types/finance';
+import type { TipItem } from '../lib/tips';
+import { escapeHtml } from '../lib/dom';
 
-export function renderTipsPanel(container, { tips = [], lang = 'id' }) {
+export function renderTipsPanel(
+  container: HTMLElement | null,
+  { tips = [], lang = 'id' }: { tips?: TipItem[]; lang?: Language },
+): void {
   if (!container) return;
   const isEn = lang === 'en';
 
@@ -19,12 +21,16 @@ export function renderTipsPanel(container, { tips = [], lang = 'id' }) {
         <span class="muted small">${isEn ? 'from your spending patterns' : 'dari pola belanjamu'}</span>
       </header>
       <ul class="tip-list">
-        ${tips.map((tip) => `
+        ${tips
+          .map(
+            (tip) => `
           <li class="tip">
             <span class="tip-icon" aria-hidden="true">→</span>
             <span>${escapeHtml(tip.text)}</span>
           </li>
-        `).join('')}
+        `,
+          )
+          .join('')}
       </ul>
     </section>
   `;

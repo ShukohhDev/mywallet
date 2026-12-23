@@ -17,7 +17,9 @@ function currentSection() {
   return (active ?? fallback)?.textContent?.trim() ?? 'beranda';
 }
 
-export function renderReportIssueCard(container, { notify, lang = 'id' }) {
+import type { Language } from '../types/finance';
+import type { NotifyFn } from '../types/ui';
+export function renderReportIssueCard(container: HTMLElement | null, { notify, lang = 'id' }: { notify?: NotifyFn; lang?: Language }) {
   if (!container) return;
   const isEn = lang === 'en';
 
@@ -174,19 +176,19 @@ export function renderReportIssueCard(container, { notify, lang = 'id' }) {
     if (!root) return;
 
     root.querySelector('#issue-type')?.addEventListener('change', (e) => {
-      type = e.target.value;
+      type = (e.target as HTMLSelectElement).value;
     });
 
     root.querySelector('#issue-page')?.addEventListener('input', (e) => {
-      page = e.target.value;
+      page = (e.target as HTMLInputElement).value;
     });
 
     root.querySelector('#issue-message')?.addEventListener('input', (e) => {
-      message = e.target.value;
+      message = (e.target as HTMLTextAreaElement).value;
     });
 
     root.querySelector('#issue-website')?.addEventListener('input', (e) => {
-      honeypot = e.target.value;
+      honeypot = (e.target as HTMLInputElement).value;
     });
 
     root.querySelector('.btn-send-report')?.addEventListener('click', handleSend);

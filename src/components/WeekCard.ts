@@ -8,7 +8,10 @@ import { translate } from '../lib/i18n.js';
 import { CHART_FONT, MUTED_COLOR } from '../lib/chartSetup.js';
 import { escapeHtml } from '../lib/dom.js';
 
-export function renderWeekCard(container, { state, derived, notify, lang = 'id' }) {
+import type { AppState, Language } from '../types/finance';
+import type { DerivedState } from '../lib/derive';
+import type { NotifyFn } from '../types/ui';
+export function renderWeekCard(container: HTMLElement | null, { state, derived, notify, lang = 'id' }: { state: AppState; derived: DerivedState; notify?: NotifyFn; lang?: Language }) {
   if (!container) return;
   const isEn = lang === 'en';
 

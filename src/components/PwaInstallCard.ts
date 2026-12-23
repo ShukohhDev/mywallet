@@ -4,22 +4,28 @@
 import { ICON_INSTALL, ICON_WIFI } from './icons.js';
 import { escapeHtml } from '../lib/dom.js';
 
-export function renderPwaInstallCard(container, { notify, lang = 'id' }) {
+import type { Language } from '../types/finance';
+import type { NotifyFn } from '../types/ui';
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+export function renderPwaInstallCard(container: HTMLElement | null, { notify, lang = 'id' }: { notify?: NotifyFn; lang?: Language }) {
   if (!container) return;
   const isEn = lang === 'en';
 
-  let deferredPrompt = null;
+  let deferredPrompt: BeforeInstallPromptEvent | null = null;
   let isStandalone =
     (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches) ||
-    Boolean(typeof navigator !== 'undefined' && navigator.standalone);
+    Boolean(typeof navigator !== 'undefined' && (navigator as Navigator & { standalone?: boolean }).standalone);
   let isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
   const isIos = typeof navigator !== 'undefined' && /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
   let showIosGuide = isIos;
   let copied = false;
 
-  const handleBeforeInstallPrompt = (e) => {
+  const handleBeforeInstallPrompt = (e: Event) => {
     e.preventDefault();
-    deferredPrompt = e;
+    deferredPrompt = e as BeforeInstallPromptEvent;
     render();
   };
 

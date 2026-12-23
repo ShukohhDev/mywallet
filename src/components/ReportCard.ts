@@ -5,7 +5,9 @@ import { buildReport } from '../lib/report.js';
 import { formatIDR, formatShortDate, monthKey, monthLabel, todayISO } from '../lib/money.js';
 import { escapeHtml } from '../lib/dom.js';
 
-export function renderReportCard(container, { state, notify, lang = 'id' }) {
+import type { AppState, Language } from '../types/finance';
+import type { NotifyFn } from '../types/ui';
+export function renderReportCard(container: HTMLElement | null, { state, notify, lang = 'id' }: { state: AppState; notify?: NotifyFn; lang?: Language }) {
   if (!container) return;
   const isEn = lang === 'en';
 

@@ -1,18 +1,18 @@
-/**
- * Money Input Binder (Pure Vanilla JS)
- */
-export function formatMoneyValue(val) {
+export function formatMoneyValue(val: unknown): string {
   return typeof val === 'number' && val > 0 ? val.toLocaleString('id-ID') : '';
 }
 
-export function bindMoneyInput(inputEl, onValueChange, options) {
+export function bindMoneyInput(
+  inputEl: HTMLInputElement | null,
+  onValueChange?: (value: number) => void,
+  options?: { onBlur?: () => void },
+): void {
   if (!inputEl) return;
   inputEl.addEventListener('input', (e) => {
-    const raw = e.target.value;
-    const digits = raw.replace(/\D/g, '');
+    const target = e.target as HTMLInputElement;
+    const digits = target.value.replace(/\D/g, '');
     const num = digits ? Number(digits) : 0;
-    const formatted = formatMoneyValue(num);
-    e.target.value = formatted;
+    target.value = formatMoneyValue(num);
     onValueChange?.(num);
   });
   if (options?.onBlur) {

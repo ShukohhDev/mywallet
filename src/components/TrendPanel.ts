@@ -9,7 +9,8 @@ import { formatIDR } from '../lib/money.js';
 import { nowDate } from '../lib/obligations.js';
 import { escapeHtml } from '../lib/dom.js';
 
-export function renderTrendPanel(container, { state, lang = 'id' }) {
+import type { AppState, Language } from '../types/finance';
+export function renderTrendPanel(container: HTMLElement | null, { state, lang = 'id' }: { state: AppState; lang?: Language }) {
   if (!container) return;
   const isEn = lang === 'en';
 
@@ -19,7 +20,7 @@ export function renderTrendPanel(container, { state, lang = 'id' }) {
 
   let categoryId = trendCategories.find((c) => c.ratio > 0 && !c.off)?.id ?? trendCategories[0]?.id ?? 'makan';
   let view = loadPrefs().trendView || 'month';
-  let chartInstance = null;
+  let chartInstance: Chart | null = null;
 
   const views = [
     { id: 'day', label: isEn ? 'Daily' : 'Harian' },

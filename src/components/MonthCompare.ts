@@ -6,7 +6,9 @@ import { formatIDR, monthKey, monthLabel, toISO } from '../lib/money.js';
 import { ICON_DELTA_UP, ICON_DELTA_DOWN } from './icons.js';
 import { escapeHtml } from '../lib/dom.js';
 
-function renderDelta(value, isEn) {
+import type { AppState, Language } from '../types/finance';
+import type { DerivedState } from '../lib/derive';
+function renderDelta(value: number | null, isEn: boolean) {
   if (value === null) return `<span class="delta">${isEn ? 'new' : 'baru'}</span>`;
   if (value === 0) return `<span class="delta delta-flat">0%</span>`;
   return `
@@ -17,7 +19,7 @@ function renderDelta(value, isEn) {
   `;
 }
 
-export function renderMonthCompare(container, { state, derived, lang = 'id' }) {
+export function renderMonthCompare(container: HTMLElement | null, { state, derived, lang = 'id' }: { state: AppState; derived: DerivedState; lang?: Language }) {
   if (!container) return;
   const isEn = lang === 'en';
 

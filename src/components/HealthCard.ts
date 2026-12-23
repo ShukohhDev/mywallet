@@ -11,7 +11,9 @@ function getScoreGrade(score, lang) {
   return { color: 'var(--danger)', label: lang === 'en' ? 'Critical' : 'Kritis' };
 }
 
-export function renderHealthCard(container, { state, derived, lang = 'id' }) {
+import type { AppState, Language } from '../types/finance';
+import type { DerivedState } from '../lib/derive';
+export function renderHealthCard(container: HTMLElement | null, { state, derived, lang = 'id' }: { state: AppState; derived: DerivedState; lang?: Language }) {
   if (!container) return;
 
   const now = new Date();

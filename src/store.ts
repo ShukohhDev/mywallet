@@ -1,25 +1,44 @@
-import { loadState, saveState } from './lib/storage.js';
-import { diffActivity, MAX_ACTIVITY } from './lib/activity.js';
-import { currentUser } from './lib/auth.js';
-import { pushStateToCloud, pullStateFromCloud } from './lib/cloudSync.js';
-import { getSupabaseClient } from './lib/supabase.js';
-import { syncEndSavingsWallet } from './lib/state.js';
-import { derive } from './lib/derive.js';
+import type { AppState } from './types/finance';
+import { loadState, saveState } from './lib/storage';
+import { diffActivity, MAX_ACTIVITY } from './lib/activity';
+import { currentUser } from './lib/auth';
+import { pushStateToCloud, pullStateFromCloud } from './lib/cloudSync';
+import { getSupabaseClient } from './lib/supabase';
+import { syncEndSavingsWallet } from './lib/state';
+import { derive, type DerivedState } from './lib/derive';
 
-export function createStore() {
-  let state = loadState();
-  let derived = derive(state);
+export type CloudStatus = 'disabled' | 'idle' | 'syncing' | 'synced' | 'error';
+export type StoreListener = (state: AppState, derived: DerivedState) => void;
+
+export interface AppStore {
+  getState: () => AppState;
+  getDerived: () => DerivedState;
+  getSaved: () => boolean;
+  getCloudStatus: () => CloudStatus;
+  getLastSyncTime: () => string | null;
+  update: (recipe: (prev: AppState) => AppState) => void;
+  replace: (newState: AppState) => void;
+  syncNow: () => Promise<boolean>;
+  pullNow: () => Promise<boolean>;
+  subscribe: (fn: StoreListener) => () => void;
+  reloadFromStorage: () => void;
+  destroy: () => void;
+}
+
+export function createStore(): AppStore {
+  let state: AppState = loadState();
+  let derived: DerivedState = derive(state);
   let saved = true;
-  let saveTimer = null;
-  let cloudDebounceTimer = null;
-  let lastSyncTime = null;
+  let saveTimer: ReturnType<typeof setTimeout> | null = null;
+  let cloudDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+  let lastSyncTime: string | null = null;
 
   const user = currentUser();
-  let cloudStatus = (!user || !getSupabaseClient()) ? 'disabled' : 'idle';
+  let cloudStatus: CloudStatus = !user || !getSupabaseClient() ? 'disabled' : 'idle';
 
-  const listeners = new Set();
+  const listeners = new Set<StoreListener>();
 
-  function notify() {
+  function notify(): void {
     derived = derive(state);
     listeners.forEach((listener) => {
       try {
@@ -30,14 +49,14 @@ export function createStore() {
     });
   }
 
-  function scheduleSave() {
+  function scheduleSave(): void {
     saveState(state);
     saved = true;
     notify();
 
     const activeUser = currentUser();
     if (activeUser && getSupabaseClient()) {
-      clearTimeout(cloudDebounceTimer);
+      if (cloudDebounceTimer) clearTimeout(cloudDebounceTimer);
       cloudDebounceTimer = setTimeout(() => {
         cloudStatus = 'syncing';
         notify();
@@ -59,7 +78,7 @@ export function createStore() {
     }
   }
 
-  function update(recipe) {
+  function update(recipe: (prev: AppState) => AppState): void {
     const prev = state;
     const next = recipe(prev);
     const activeProfile = next.profile || 'tinggal-rumah';
@@ -67,40 +86,39 @@ export function createStore() {
       ...(next.profileCategories || prev.profileCategories || {}),
       [activeProfile]: next.categories,
     };
-    const withProfileCats = {
-      ...next,
-      profileCategories,
-    };
-    const syncedWallets = syncEndSavingsWallet(withProfileCats.wallets, withProfileCats.endSavings, withProfileCats.endSavingsTargetWalletId);
-    const withWallets = syncedWallets !== withProfileCats.wallets ? { ...withProfileCats, wallets: syncedWallets } : withProfileCats;
+    const withProfileCats: AppState = { ...next, profileCategories };
+    const syncedWallets = syncEndSavingsWallet(
+      withProfileCats.wallets,
+      withProfileCats.endSavings,
+      withProfileCats.endSavingsTargetWalletId,
+    );
+    const withWallets =
+      syncedWallets !== withProfileCats.wallets ? { ...withProfileCats, wallets: syncedWallets } : withProfileCats;
     const added = diffActivity(prev, withWallets);
-    if (added.length === 0) {
-      state = withWallets;
-    } else {
-      state = {
-        ...withWallets,
-        activity: [...added, ...withWallets.activity].slice(0, MAX_ACTIVITY),
-      };
-    }
+    state =
+      added.length === 0
+        ? withWallets
+        : { ...withWallets, activity: [...added, ...withWallets.activity].slice(0, MAX_ACTIVITY) };
     scheduleSave();
   }
 
-  function replace(newState) {
+  function replace(newState: AppState): void {
     const activeProfile = newState.profile || 'tinggal-rumah';
     const profileCategories = {
       ...(newState.profileCategories || {}),
       [activeProfile]: newState.categories,
     };
-    const withCats = {
-      ...newState,
-      profileCategories,
-    };
-    const syncedWallets = syncEndSavingsWallet(withCats.wallets, withCats.endSavings, withCats.endSavingsTargetWalletId);
+    const withCats: AppState = { ...newState, profileCategories };
+    const syncedWallets = syncEndSavingsWallet(
+      withCats.wallets,
+      withCats.endSavings,
+      withCats.endSavingsTargetWalletId,
+    );
     state = syncedWallets !== withCats.wallets ? { ...withCats, wallets: syncedWallets } : withCats;
     scheduleSave();
   }
 
-  async function syncNow() {
+  async function syncNow(): Promise<boolean> {
     const activeUser = currentUser();
     if (!activeUser || !getSupabaseClient()) return false;
     cloudStatus = 'syncing';
@@ -117,7 +135,7 @@ export function createStore() {
     return false;
   }
 
-  async function pullNow() {
+  async function pullNow(): Promise<boolean> {
     const activeUser = currentUser();
     if (!activeUser || !getSupabaseClient()) return false;
     cloudStatus = 'syncing';
@@ -136,7 +154,7 @@ export function createStore() {
     return false;
   }
 
-  function initCloudSync() {
+  function initCloudSync(): void {
     const activeUser = currentUser();
     if (!activeUser || !getSupabaseClient()) return;
     cloudStatus = 'syncing';
@@ -206,8 +224,8 @@ export function createStore() {
       notify();
     },
     destroy() {
-      clearTimeout(saveTimer);
-      clearTimeout(cloudDebounceTimer);
+      if (saveTimer) clearTimeout(saveTimer);
+      if (cloudDebounceTimer) clearTimeout(cloudDebounceTimer);
       listeners.clear();
     },
   };

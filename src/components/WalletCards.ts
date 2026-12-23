@@ -5,7 +5,9 @@ import { formatIDR } from '../lib/money.js';
 import { roundTo500 } from '../lib/allocation.js';
 import { escapeHtml } from '../lib/dom.js';
 
-export function renderWalletCards(container, { state, derived, lang = 'id' }) {
+import type { AppState, Language } from '../types/finance';
+import type { DerivedState } from '../lib/derive';
+export function renderWalletCards(container: HTMLElement | null, { state, derived, lang = 'id' }: { state: AppState; derived: DerivedState; lang?: Language }) {
   if (!container) return;
   const isEn = lang === 'en';
 

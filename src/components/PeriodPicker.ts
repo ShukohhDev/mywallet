@@ -6,7 +6,8 @@ import { loadPrefs, savePrefs } from '../lib/prefs.js';
 import { lockBodyScroll } from '../lib/scrollLock.js';
 import { escapeHtml } from '../lib/dom.js';
 
-const WIZARD_DESC = {
+import type { Language, PeriodMode } from '../types/finance';
+const WIZARD_DESC: Record<string, { id: string; en: string }> = {
   'tinggal-rumah': {
     id: 'Ada jatah kebutuhan rumah: listrik, belanja, internet.',
     en: 'Includes household bills: utilities, groceries, internet.',
@@ -17,7 +18,7 @@ const WIZARD_DESC = {
   },
 };
 
-export function renderPeriodPicker(container, { current, onPick, onCancel, profile, onApplyProfile, lang = 'id' }) {
+export function renderPeriodPicker(container: HTMLElement | null, { current, onPick, onCancel, profile, onApplyProfile, lang = 'id' }: { current: PeriodMode | null; onPick: (mode: PeriodMode) => void; onCancel?: () => void; profile: string; onApplyProfile?: (id: string) => void; lang?: Language }) {
   if (!container) return;
   const isEn = lang === 'en';
   const onboard = current === null;

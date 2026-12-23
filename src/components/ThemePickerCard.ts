@@ -33,7 +33,8 @@ const CHECK_ICON = `
   </svg>
 `;
 
-export function renderThemePickerCard(container, { colorTheme, themeMode, onColorThemeChange, onThemeModeChange, lang = 'id' }) {
+import type { ColorTheme, Language, ThemeMode } from '../types/finance';
+export function renderThemePickerCard(container: HTMLElement | null, { colorTheme, themeMode, onColorThemeChange, onThemeModeChange, lang = 'id' }: { colorTheme?: ColorTheme; themeMode?: ThemeMode; onColorThemeChange?: (c: ColorTheme) => void; onThemeModeChange?: (m: ThemeMode) => void; lang?: Language }) {
   if (!container) return;
   const isEn = lang === 'en';
 
@@ -100,9 +101,9 @@ export function renderThemePickerCard(container, { colorTheme, themeMode, onColo
     </section>
   `;
 
-  container.querySelectorAll('.theme-card-option').forEach((btn) => {
+  container.querySelectorAll<HTMLButtonElement>('.theme-card-option').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const selected = btn.dataset.theme;
+      const selected = btn.dataset.theme as ColorTheme;
       onColorThemeChange?.(selected);
     });
   });

@@ -21,7 +21,9 @@ const LOCK_ICON = `
   </svg>
 `;
 
-export function renderAccountSecurityCard(container, { username, notify, lang = 'id' }) {
+import type { Language } from '../types/finance';
+import type { NotifyFn } from '../types/ui';
+export function renderAccountSecurityCard(container: HTMLElement | null, { username, notify, lang = 'id' }: { username: string; notify?: NotifyFn; lang?: Language }) {
   if (!container) return;
   const isEn = lang === 'en';
 
@@ -32,7 +34,7 @@ export function renderAccountSecurityCard(container, { username, notify, lang = 
   let loading = false;
   let errorMessage = '';
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e?: Event) {
     if (e) e.preventDefault();
     errorMessage = '';
 
@@ -171,15 +173,15 @@ export function renderAccountSecurityCard(container, { username, notify, lang = 
 
     if (isOpen) {
       root.querySelector('#old-pass')?.addEventListener('input', (e) => {
-        oldPassword = e.target.value;
+        oldPassword = (e.target as HTMLInputElement).value;
       });
 
       root.querySelector('#new-pass')?.addEventListener('input', (e) => {
-        newPassword = e.target.value;
+        newPassword = (e.target as HTMLInputElement).value;
       });
 
       root.querySelector('#confirm-pass')?.addEventListener('input', (e) => {
-        confirmPassword = e.target.value;
+        confirmPassword = (e.target as HTMLInputElement).value;
       });
 
       root.querySelector('#form-security')?.addEventListener('submit', handleSubmit);

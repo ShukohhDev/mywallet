@@ -1,17 +1,42 @@
-/**
- * Section Navigation Panel (Pure Vanilla JS)
- */
-import { NAV_SVG_ICONS } from './icons.js';
-import { escapeHtml } from '../lib/dom.js';
+import type { Language } from '../types/finance';
+import { escapeHtml } from '../lib/dom';
+import { NAV_SVG_ICONS } from './icons';
 
-export function renderSectionNav(container, { items, openId, onOpen, extraActionsHtml = '', isSticky = false, lang = 'id' }) {
+export interface NavItem {
+  id: string;
+  label: string;
+}
+
+export function renderSectionNav(
+  container: HTMLElement | null,
+  {
+    items,
+    openId,
+    onOpen,
+    extraActionsHtml = '',
+    isSticky = false,
+    lang = 'id',
+  }: {
+    items: NavItem[];
+    openId: string;
+    onOpen?: (id: string) => void;
+    extraActionsHtml?: string;
+    isSticky?: boolean;
+    isStickyDesktop?: boolean;
+    lang?: Language;
+  },
+): void {
   if (!container) return;
   const isEn = lang === 'en';
+  const iconsMap = NAV_SVG_ICONS as Record<string, string>;
 
-  const chipsHtml = items.map((item) => {
-    const isActive = openId === item.id;
-    const icon = NAV_SVG_ICONS[item.id] ? `<span class="nav-chip-icon" aria-hidden="true">${NAV_SVG_ICONS[item.id]}</span>` : '';
-    return `
+  const chipsHtml = items
+    .map((item) => {
+      const isActive = openId === item.id;
+      const icon = iconsMap[item.id]
+        ? `<span class="nav-chip-icon" aria-hidden="true">${iconsMap[item.id]}</span>`
+        : '';
+      return `
       <button
         type="button"
         class="nav-chip${isActive ? ' nav-chip-on' : ''}"
@@ -23,7 +48,8 @@ export function renderSectionNav(container, { items, openId, onOpen, extraAction
         <span>${escapeHtml(item.label)}</span>
       </button>
     `;
-  }).join('');
+    })
+    .join('');
 
   const itemsEl = container.querySelector('.section-nav-items');
   const prevScrollLeft = itemsEl ? itemsEl.scrollLeft : 0;
@@ -42,9 +68,9 @@ export function renderSectionNav(container, { items, openId, onOpen, extraAction
     newItemsEl.scrollLeft = prevScrollLeft;
   }
 
-  container.querySelectorAll('.nav-chip').forEach((btn) => {
+  container.querySelectorAll<HTMLButtonElement>('.nav-chip').forEach((btn) => {
     btn.addEventListener('click', () => {
-      onOpen?.(btn.dataset.id);
+      if (btn.dataset.id) onOpen?.(btn.dataset.id);
     });
   });
 }

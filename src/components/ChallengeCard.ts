@@ -4,7 +4,9 @@
 import { challenge } from '../lib/challenge.js';
 import { formatIDR } from '../lib/money.js';
 
-export function renderChallengeCard(container, { state, derived, lang = 'id' }) {
+import type { AppState, Language } from '../types/finance';
+import type { DerivedState } from '../lib/derive';
+export function renderChallengeCard(container: HTMLElement | null, { state, derived, lang = 'id' }: { state: AppState; derived: DerivedState; lang?: Language }) {
   if (!container) return;
   const isEn = lang === 'en';
 

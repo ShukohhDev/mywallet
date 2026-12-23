@@ -11,7 +11,7 @@ import { translate, getDeviceLanguage, setDeviceLanguage } from '../lib/i18n.js'
 import { EYE_OFF, EYE_OPEN, SUN_ICON, MOON_ICON } from './icons.js';
 import { escapeHtml } from '../lib/dom.js';
 
-export function renderAuthGate(container, { onAuthed }) {
+export function renderAuthGate(container: HTMLElement | null, { onAuthed }: { onAuthed: (username: string) => void }) {
   if (!container) return;
 
   let lang = loadPrefs().language ?? getDeviceLanguage();
@@ -151,11 +151,11 @@ export function renderAuthGate(container, { onAuthed }) {
     const daftarBtn = container.querySelector('.btn-mode-daftar');
 
     userInput?.addEventListener('input', (e) => {
-      username = e.target.value;
+      username = (e.target as HTMLInputElement).value;
     });
 
     passInput?.addEventListener('input', (e) => {
-      password = e.target.value;
+      password = (e.target as HTMLInputElement).value;
     });
 
     eyeBtn?.addEventListener('click', () => {
@@ -198,11 +198,11 @@ export function renderAuthGate(container, { onAuthed }) {
       });
     });
 
-    form?.addEventListener('submit', async (e) => {
+    form?.addEventListener('submit', async (e: Event) => {
       e.preventDefault();
       if (busy) return;
-      const u = (form.querySelector('#auth-user')?.value || username).trim();
-      const p = form.querySelector('#auth-pass')?.value || password;
+      const u = ((form.querySelector('#auth-user') as HTMLInputElement | null)?.value || username).trim();
+      const p = (form.querySelector('#auth-pass') as HTMLInputElement | null)?.value || password;
       username = u;
       password = p;
       error = '';
