@@ -21,6 +21,7 @@ import type { Language } from '../types/finance';
 import type { NotifyFn } from '../types/ui';
 export function renderReportIssueCard(container: HTMLElement | null, { notify, lang = 'id' }: { notify?: NotifyFn; lang?: Language }) {
   if (!container) return;
+  const host = container;
   const isEn = lang === 'en';
 
   let type = 'Bug';
@@ -109,7 +110,7 @@ export function renderReportIssueCard(container: HTMLElement | null, { notify, l
   }
 
   function render() {
-    container.innerHTML = `
+    host.innerHTML = `
       <section class="card report-issue-card" aria-label="${isEn ? 'Report an Issue' : 'Laporkan Masalah'}">
         <header class="card-head">
           <h2>${isEn ? 'Report an Issue' : 'Laporkan Masalah'}</h2>
@@ -172,7 +173,7 @@ export function renderReportIssueCard(container: HTMLElement | null, { notify, l
   }
 
   function bindEvents() {
-    const root = container.querySelector('.report-issue-card');
+    const root = host.querySelector('.report-issue-card');
     if (!root) return;
 
     root.querySelector('#issue-type')?.addEventListener('change', (e) => {

@@ -11,15 +11,16 @@ import type { AppState, Language } from '../types/finance';
 import type { DerivedState } from '../lib/derive';
 export function renderWhatIfPanel(container: (HTMLElement & { _whatifAllowance?: number; _whatifPace?: number }) | null, { state, derived, lang = 'id' }: { state: AppState; derived: DerivedState; lang?: Language }) {
   if (!container) return;
+  const host = container;
   const isEn = lang === 'en';
 
-  let allowancePct = container._whatifAllowance ?? 0;
-  let pacePct = container._whatifPace ?? 0;
+  let allowancePct = host._whatifAllowance ?? 0;
+  let pacePct = host._whatifPace ?? 0;
 
   function render() {
     const result = whatIf(state, derived, { allowancePct, pacePct });
     if (!result) {
-      container.innerHTML = '';
+      host.innerHTML = '';
       return;
     }
 

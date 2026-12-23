@@ -25,6 +25,7 @@ import type { Language } from '../types/finance';
 import type { NotifyFn } from '../types/ui';
 export function renderAccountSecurityCard(container: HTMLElement | null, { username, notify, lang = 'id' }: { username: string; notify?: NotifyFn; lang?: Language }) {
   if (!container) return;
+  const host = container;
   const isEn = lang === 'en';
 
   let isOpen = false;
@@ -74,7 +75,7 @@ export function renderAccountSecurityCard(container: HTMLElement | null, { usern
   }
 
   function render() {
-    container.innerHTML = `
+    host.innerHTML = `
       <section class="card account-security-card" aria-label="${isEn ? 'Account Security' : 'Keamanan Akun'}">
         <header class="card-head">
           <div class="security-title-wrap">
@@ -162,7 +163,7 @@ export function renderAccountSecurityCard(container: HTMLElement | null, { usern
   }
 
   function bindEvents() {
-    const root = container.querySelector('.account-security-card');
+    const root = host.querySelector('.account-security-card');
     if (!root) return;
 
     root.querySelector('.btn-toggle-security')?.addEventListener('click', () => {
