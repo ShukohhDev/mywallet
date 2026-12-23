@@ -178,5 +178,7 @@ export function renderNotificationCenter(container, { items = [], onClose, onMar
   }
 
   render();
+
+  return cleanup;
 }
 

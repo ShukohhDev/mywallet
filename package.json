@@ -6,18 +6,28 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "rust:test": "cargo test -p finance-core",
+    "rust:check": "cargo check --workspace",
+    "wasm:build": "cargo build -p finance-core --target wasm32-unknown-unknown --release && wasm-bindgen --target web --out-dir src/wasm target/wasm32-unknown-unknown/release/finance_core.wasm"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.117.3",
     "chart.js": "^4.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "write-excel-file": "^4.1.1"
   },
   "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "jsdom": "^30.1.1",
     "oxlint": "^1.81.0",
+    "typescript": "^7.1.2",
     "vite": "^8.3.0",
     "vitest": "^5.0.3"
   }

@@ -10,7 +10,7 @@ import { bindMoneyInput } from './MoneyInput.js';
 import { applyDestination, parseDestination } from '../lib/destination.js';
 import { translate } from '../lib/i18n.js';
 
-const CLOSE_ICON = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" /></svg>`;
+const CLOSE_ICON = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" /></svg>`;
 
 export function renderQuickEntry(container, { mode = 'expense', state, update, notify, onClose, lang = 'id' }) {
   if (!container) return;

@@ -50,8 +50,8 @@ export function renderEndSavingsCard(container, { state, getState, update, notif
 
       <p class="muted small" style="margin-top: 10px; line-height: 1.5;">
         ${s.endSavings > 0
-          ? (isEn ? 'Net leftover budget is automatically swept into this special wallet when the period changes.' : 'Sisa bersih uang jajan otomatis disapu ke dompet khusus ini saat periode berganti dan tersimpan di data dompet.')
-          : (isEn ? 'No leftover yet. Leftovers will be saved here.' : 'Belum ada sisa. Sisa bersih uang jajan otomatis disapu saat periode berganti.')}
+          ? (isEn ? 'Leftover budget for the current period. When the period changes, it is archived into history below and resets to Rp 0.' : 'Sisa bersih uang jajan untuk periode berjalan. Saat periode berganti, saldo otomatis diarsipkan ke riwayat di bawah lalu direset ke Rp 0.')
+          : (isEn ? 'No leftover yet. Leftovers are archived into history below when the period changes.' : 'Belum ada sisa. Saat periode berganti, sisa bersih uang jajan otomatis dicatat ke riwayat di bawah.')}
         ${lastHistory && lastHistory.amount > 0 ? `<br><span class="last-swept-note">${isEn ? 'Previous period saved:' : 'Sisa periode lalu:'} <strong>${formatIDR(lastHistory.amount)}</strong></span>` : ''}
       </p>
 

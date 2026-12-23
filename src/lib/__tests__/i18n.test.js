@@ -47,4 +47,22 @@ describe('modul i18n dwibahasa (id & en)', () => {
         savePrefs({ language: 'id' });
         expect(loadPrefs().language).toBe('id');
     });
+    it('memiliki semua kunci terjemahan yang sebelumnya hilang di kedua bahasa', () => {
+        const requiredKeys = [
+            'allowance.tagline',
+            'allowance.baseLabel',
+            'allowance.placeholder',
+            'allowance.varNote',
+            'allowance.maxLabel',
+            'allowance.maxPlaceholder',
+            'expenses.detachReceipt',
+            'income.date',
+            'expenses.walletSourceLabel',
+            'expenses.walletNoneOption',
+        ];
+        for (const key of requiredKeys) {
+            expect(translate(key, 'id')).not.toBe(key);
+            expect(translate(key, 'en')).not.toBe(key);
+        }
+    });
 });

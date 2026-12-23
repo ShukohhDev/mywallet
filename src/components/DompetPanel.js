@@ -36,7 +36,10 @@ export function renderDompetPanel(container, { state, getState, update, lang = '
   let currency = loadPrefs().walletCurrency || 'idr';
   let rateInfo = { rate: loadPrefs().usdRate, at: loadPrefs().usdRateAt };
 
-  onRateUpdate(() => {
+  if (typeof container._rateUnsub === 'function') {
+    container._rateUnsub();
+  }
+  container._rateUnsub = onRateUpdate(() => {
     const prefs = loadPrefs();
     rateInfo = { rate: prefs.usdRate, at: prefs.usdRateAt };
     render();

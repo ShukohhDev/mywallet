@@ -34,3 +34,10 @@ __pycache__/
 server_python/uploads/*
 !server_python/uploads/.gitkeep
 
+# Rust / Cargo
+target/
+crates/*/target/
+crates/backend-api/.env
+crates/backend-api/*.db
+
+

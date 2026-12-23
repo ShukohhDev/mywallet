@@ -933,7 +933,7 @@ describe('sisa periode & tanggal tua', () => {
 
     const pot = container.querySelector('[aria-label="Tabungan akhir periode"]');
     expect(pot.textContent).toContain(formatIDR(560_000));
-    expect(pot.textContent).toContain('otomatis disapu');
+    expect(pot.textContent).toContain('otomatis dicatat ke riwayat');
     const totalAset = container.querySelector('.aset-card').textContent;
     expect(totalAset).not.toContain(formatIDR(490_000));
   });

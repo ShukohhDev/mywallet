@@ -158,6 +158,7 @@ function mountAppShell(container, { user, onLogout }) {
 
   let notifications = [];
   let notifOpen = false;
+  let cleanupNotifCenter = null;
   let isScrolled = false;
 
   let isDesktop = typeof window !== 'undefined'
@@ -287,7 +288,7 @@ function mountAppShell(container, { user, onLogout }) {
             >
               ${store.getState().theme === 'dark' ? SUN_ICON : MOON_ICON}
             </button>
-            <span class="chip chip-user" title="${isEn ? `Logged in as ${user}` : `Masuk sebagai ${user}`}">${user}</span>
+            <span class="chip chip-user" title="${isEn ? `Logged in as ${escapeHtml(user)}` : `Masuk sebagai ${escapeHtml(user)}`}">${escapeHtml(user)}</span>
             ${isAdmin() ? `<span class="chip-admin-badge">${translate('topbar.adminBadge', language)}</span>` : ''}
             <button type="button" class="btn btn-ghost btn-sm btn-logout" id="btn-logout">
               ${translate('topbar.logout', language)}
@@ -528,7 +529,7 @@ function mountAppShell(container, { user, onLogout }) {
       <div class="toast${toast.error ? ' toast-error' : ''}" role="status">
         <span style="display: inline-flex; align-items: center; gap: 6px;">
           ${toast.error ? '<strong>!</strong>' : CHECK_ICON}
-          <span>${toast.text}</span>
+          <span>${escapeHtml(toast.text)}</span>
         </span>
         ${toast.undo ? `
           <button type="button" class="btn btn-ghost btn-sm toast-undo" id="btn-toast-undo">
@@ -761,6 +762,10 @@ function mountAppShell(container, { user, onLogout }) {
   }
 
   function renderNotifBell() {
+    if (cleanupNotifCenter) {
+      cleanupNotifCenter();
+      cleanupNotifCenter = null;
+    }
     const anchor = container.querySelector('#notif-anchor');
     if (!anchor) return;
     const unreadCount = notifications.filter((n) => !n.read).length;
@@ -790,7 +795,7 @@ function mountAppShell(container, { user, onLogout }) {
 
     const notifCenterSlot = anchor.querySelector('#slot-notif-center');
     if (notifOpen && notifCenterSlot) {
-      renderNotificationCenter(notifCenterSlot, {
+      cleanupNotifCenter = renderNotificationCenter(notifCenterSlot, {
         items: notifications,
         onClose: () => {
           notifOpen = false;
@@ -1131,7 +1136,10 @@ function mountAppShell(container, { user, onLogout }) {
 
   const onGlobalKeyDown = (event) => {
     if (event.key === 'Escape') {
-      if (calcOpen) {
+      if (logoutConfirmOpen) {
+        logoutConfirmOpen = false;
+        renderModals();
+      } else if (calcOpen) {
         calcOpen = false;
         renderModals();
       } else if (quick) {
@@ -1220,6 +1228,10 @@ function mountAppShell(container, { user, onLogout }) {
 
   // Cleanup handler
   return () => {
+    if (cleanupNotifCenter) {
+      cleanupNotifCenter();
+      cleanupNotifCenter = null;
+    }
     unsubscribeStore();
     store.destroy();
     clearTimeout(toastTimer);
