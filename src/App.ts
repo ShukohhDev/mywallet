@@ -71,6 +71,7 @@ import { renderWalletCards } from './components/WalletCards.js';
 import { renderWeekCard } from './components/WeekCard.js';
 import { renderWhatIfPanel } from './components/WhatIfPanel.js';
 import { renderWishlistPanel } from './components/WishlistPanel.js';
+import { mountBerandaReact } from './components/react/mountBeranda';
 import { ICON_BELL, NAV_SVG_ICONS } from './components/icons.js';
 
 const SUN_ICON = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>`;
@@ -159,6 +160,7 @@ function mountAppShell(container, { user, onLogout }) {
   let notifications = [];
   let notifOpen = false;
   let cleanupNotifCenter = null;
+  let cleanupBerandaReact = null;
   let isScrolled = false;
 
   let isDesktop = typeof window !== 'undefined'
@@ -309,7 +311,8 @@ function mountAppShell(container, { user, onLogout }) {
       <div id="slot-section-nav"></div>
 
       <main class="front beranda-front" id="nav-beranda">
-        <div class="panel-hero-banner">
+        <div id="slot-beranda-react"></div>
+        <div class="panel-hero-banner" style="display: none;">
           <div class="panel-hero-main">
             <div class="panel-hero-icon">${NAV_SVG_ICONS['nav-beranda'] || ''}</div>
             <div class="panel-hero-body">
@@ -944,7 +947,22 @@ function mountAppShell(container, { user, onLogout }) {
       }
     }
 
-    // Beranda main
+    // Beranda React TSX Bento Overview (modern redesign)
+    safeSlot('#slot-beranda-react', (slot) => {
+      cleanupBerandaReact = mountBerandaReact(slot, {
+        state,
+        derived,
+        lang: language,
+        onQuickExpense: () => toggleQuick('expense'),
+        onQuickIncome: () => toggleQuick('income'),
+        onChangePeriod: () => {
+          pickerOpen = true;
+          renderModals();
+        },
+      });
+    });
+
+    // Beranda main (legacy controls & test-compatible cards)
     safeSlot('#slot-alerts', (slot) => renderAlertsPanel(slot, { alerts: buildAlerts(state, derived, language), lang: language }));
     safeSlot('#slot-week-card', (slot) => renderWeekCard(slot, { state, derived, notify, lang: language }));
     safeSlot('#slot-allowance-card', (slot) => {
@@ -1228,6 +1246,10 @@ function mountAppShell(container, { user, onLogout }) {
 
   // Cleanup handler
   return () => {
+    if (cleanupBerandaReact) {
+      cleanupBerandaReact();
+      cleanupBerandaReact = null;
+    }
     if (cleanupNotifCenter) {
       cleanupNotifCenter();
       cleanupNotifCenter = null;
