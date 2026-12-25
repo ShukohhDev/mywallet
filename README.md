@@ -16,53 +16,52 @@ Aplikasi kalkulator keuangan pribadi yang dirancang cepat, simpel, dan bekerja s
 - **Alokasi Uang Saku**: Pembagian anggaran per kategori sesuai profil (Tinggal di Rumah / Kos) dengan persentase fleksibel.
 - **Pencatatan Cepat**: Catat pemasukan dan pengeluaran harian dengan dukungan lampiran bukti foto.
 - **Kewajiban & Tagihan**: Pengingat tagihan rutin dan cicilan utang bulanan lengkap dengan kalender mini.
-- **Target Tabungan**: Kelola target simpanan berbunga majemuk, wishlist impian, serta dana musiman.
+- **Target Tabungan**: Kelola target simpanan berbunga majemuk, wishlist impian, dana musiman, serta riwayat tabungan akhir periode.
 - **Analisis & Laporan**: Grafik arus kas visual, evaluasi kesehatan keuangan, dan ekspor laporan ke format PDF atau Excel (.xlsx).
-- **Multi-Akun Lokal**: Pisahkan data tiap pengguna di perangkat yang sama dengan kata sandi terenkripsi.
-- **Sinkronisasi Cloud & Backend Mandiri**: Mendukung sinkronisasi ke backend Python (FastAPI) dengan basis data MySQL/SQLite lokal, serta sinkronisasi cloud Supabase opsional.
+- **Multi-Akun & Sinkronisasi**: Mendukung penyimpanan lokal offline, sinkronisasi ke backend **Rust (Axum + SQLite + Argon2id + JWT)**, dan fallback Supabase opsional.
+- **Mesin Hitung Rust WASM**: Rumus inti (`round_to_500`, konversi periode, bunga majemuk, perhitungan `sweep`) dijalankan melalui WebAssembly (`crates/finance-core`) dengan fallback TypeScript otomatis.
 - **PWA & Akses Offline**: Dapat diinstal di Android, iOS, maupun desktop dan tetap berfungsi tanpa koneksi internet.
 
 ## Teknologi
 
-- **Frontend**: HTML5, Vanilla CSS3, Pure JavaScript (Vanilla JS, no framework), Chart.js, Vite
-- **Backend**: Python 3 (FastAPI, Uvicorn, SQLAlchemy ORM)
-- **Basis Data**: MySQL & SQLite (didukung penuh)
+- **Frontend**: React 19, TypeScript, Vite 8, Chart.js, CSS3 (sebagian panel komponen lama sedang dalam transisi bertahap ke `.tsx`)
+- **Shared Core / WASM**: Rust (`crates/finance-core` + `wasm-bindgen`)
+- **Backend API**: Rust (`crates/backend-api` — Axum 0.8, Tokio, SQLx SQLite, Argon2id, JWT)
 - **Penyimpanan Klien**: LocalStorage, IndexedDB, & PWA Cache API
 
 ## Menjalankan Proyek
 
-### 1. Menjalankan Frontend (Web)
+### 1. Frontend (React + TypeScript + Vite)
 
 ```bash
-# Pasang dependensi
 npm install
-
-# Jalankan server pengembangan
 npm run dev
-
-# Jalankan pengujian
-npm test
-
-# Build untuk produksi
-npm run build
 ```
 
-### 2. Menjalankan Backend Python & MySQL
+### 2. Build Modul Rust WASM
 
 ```bash
-# Buka direktori server Python
-cd server_python
-
-# Pasang dependensi Python
-pip install -r requirements.txt
-
-# Jalankan server FastAPI (port 8000)
-# Pada Windows, Anda juga bisa langsung klik ganda: jalankan_server.bat
-python -m uvicorn main:app --reload
+npm run wasm:build
 ```
 
-Dokumentasi interaktif API dapat langsung diakses di browser melalui alamat `http://localhost:8000/docs`. Panduan lengkap pemula tersedia di file `server_python/PANDUAN_PEMULA.md`.
+### 3. Backend API Rust (Axum)
+
+Salin `crates/backend-api/.env.example` menjadi `crates/backend-api/.env` lalu isi `JWT_SECRET` acak minimal 32 karakter:
+
+```bash
+cargo run -p backend-api
+```
+
+### 4. Verifikasi & Pengujian
+
+```bash
+npm run typecheck    # tsc --noEmit
+npm run lint         # oxlint
+npm test             # Vitest (35 file)
+npm run build        # Vite production bundle + WASM
+cargo test --workspace
+```
 
 ## Privasi Data
 
-Data transaksi dan anggaran tersimpan aman di browser Anda melalui `localStorage` dan `IndexedDB`. Jika Anda mengaktifkan sinkronisasi cloud atau server Python pribadi, data akun Anda disinkronkan ke basis data terproteksi.
+Data transaksi dan anggaran tersimpan di browser Anda melalui `localStorage` dan `IndexedDB`. Saat backend Rust Axum aktif, seluruh endpoint sinkronisasi dan laporan dilindungi autentikasi `Bearer <JWT>` dengan hash password Argon2id.

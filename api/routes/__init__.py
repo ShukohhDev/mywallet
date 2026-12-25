@@ -1,2 +1,0 @@
-# Inisialisasi package routes
-
