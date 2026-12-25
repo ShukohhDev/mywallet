@@ -11,7 +11,7 @@ function base() {
     state.allowance = 700_000;
     return state;
 }
-function expense(date, amount) {
+function expense(date: string, amount: number) {
     return { id: `e-${date}-${amount}`, date, categoryId: 'makan', note: '', amount };
 }
 describe('tantangan hemat otomatis', () => {
@@ -25,7 +25,7 @@ describe('tantangan hemat otomatis', () => {
         const state = base();
         const period = periodRange('week', now);
         state.expenses.push(expense(toISO(period.start), 300_000));
-        const result = challenge(state, derive(state, now));
+        const result = challenge(state, derive(state, now))!;
         expect(result.target).toBe(700_000 * CHALLENGE_RATIO);
         expect(result.spent).toBe(300_000);
         expect(result.left).toBe(560_000 - 300_000);
@@ -45,7 +45,7 @@ describe('tantangan hemat otomatis', () => {
         state.expenses.push(expense(toISO(prev2.start), 650_000));
         state.expenses.push(expense(toISO(prev3.start), 100_000));
         // minggu tanpa catatan tidak dihitung (prev2+3 di atas sudah termasuk)
-        const result = challenge(state, derive(state, now));
+        const result = challenge(state, derive(state, now))!;
         expect(result.passed).toBe(false);
         expect(result.points).toBe(2);
         expect(result.streak).toBe(1); // menang terbaru, lalu kalah memutus deret
@@ -53,7 +53,7 @@ describe('tantangan hemat otomatis', () => {
     it('periode berjalan yang sudah lewat ditandai finished', () => {
         const state = base();
         const late = new Date(2026, 9, 25); // Minggu, hari terakhir minggu berjalan
-        const result = challenge(state, derive(state, late));
+        const result = challenge(state, derive(state, late))!;
         expect(result.finished).toBe(true);
         expect(result.passed).toBe(true); // belum ada belanja
     });

@@ -33,7 +33,7 @@ describe('skor kesehatan keuangan', () => {
             amount: 100_000,
         });
         const result = healthScore(state, derive(state, now), now);
-        const tabungan = result.indicators.find((item) => item.id === 'tabungan');
+        const tabungan = result.indicators.find((item) => item.id === 'tabungan')!;
         expect(tabungan.score).toBe(Math.round((100_000 / 700_000 / 0.2) * 100));
         expect(tabungan.detail).toContain('700');
     });
@@ -45,24 +45,24 @@ describe('skor kesehatan keuangan', () => {
             { id: 'e2', date: '2026-10-06', categoryId: 'makan', note: '', amount: 20_000 },
         ]; // target 3×100rb = 300rb → penuh
         let result = healthScore(state, derive(state, now), now);
-        expect(result.indicators.find((item) => item.id === 'cadangan').score).toBe(100);
+        expect(result.indicators.find((item) => item.id === 'cadangan')!.score).toBe(100);
         state.expenses = [];
         result = healthScore(state, derive(state, now), now);
-        expect(result.indicators.find((item) => item.id === 'cadangan').score).toBe(0);
+        expect(result.indicators.find((item) => item.id === 'cadangan')!.score).toBe(0);
     });
     it('beban kewajiban: wajib/bulan vs pemasukan bulanan', () => {
         const state = base();
         state.mode = 'month'; // bulanan: pemasukan bulanan = allowance
         state.bills = [{ id: 'b1', name: 'Sewa', amount: 400_000, dueDay: 10 }];
         const result = healthScore(state, derive(state, now), now);
-        const beban = result.indicators.find((item) => item.id === 'beban');
+        const beban = result.indicators.find((item) => item.id === 'beban')!;
         expect(beban.score).toBe(Math.round(100 * Math.min(1, (0.9 - 400_000 / 700_000) / 0.6)));
         expect(beban.score).toBeLessThan(100);
     });
     it('kepatuhan alokasi turun saat ada kategori melewati alokasinya', () => {
         const state = base();
         const period = periodRange('week', now);
-        const over = state.categories.find((category) => category.ratio > 0);
+        const over = state.categories.find((category) => category.ratio > 0)!;
         state.expenses.push({
             id: 'e1',
             date: toISO(period.start),
@@ -72,7 +72,7 @@ describe('skor kesehatan keuangan', () => {
         });
         const result = healthScore(state, derive(state, now), now);
         const active = state.categories.filter((category) => category.ratio > 0).length;
-        const indicator = result.indicators.find((item) => item.id === 'patuh');
+        const indicator = result.indicators.find((item) => item.id === 'patuh')!;
         expect(indicator.score).toBe(Math.round(100 * (1 - 1 / active)));
         expect(indicator.detail).toContain('melebihi alokasi');
     });

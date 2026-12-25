@@ -50,7 +50,7 @@ describe('Keamanan & Pengerasan Otentikasi (Security & Hardening)', () => {
 });
 describe('Pengujian Responsivitas Lintas Perangkat (Cross-Device Viewports)', () => {
     it('mendeteksi breakpoint desktop (>= 769px) vs tablet/mobile (< 769px)', () => {
-        const isDesktopViewport = (width) => width > 768;
+        const isDesktopViewport = (width: number) => width > 768;
         // Handphone
         expect(isDesktopViewport(375)).toBe(false); // iPhone SE
         expect(isDesktopViewport(390)).toBe(false); // iPhone 14
@@ -66,7 +66,7 @@ describe('Pengujian Responsivitas Lintas Perangkat (Cross-Device Viewports)', ()
     });
     it('logika hysteresis scroll sticky navigasi aktif pada >= 75px dan kembali pada <= 55px', () => {
         let isSticky = false;
-        const handleScrollHysteresis = (y) => {
+        const handleScrollHysteresis = (y: number) => {
             if (!isSticky && y >= 75)
                 isSticky = true;
             if (isSticky && y <= 55)

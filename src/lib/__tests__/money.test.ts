@@ -9,7 +9,7 @@ describe('konversi periode', () => {
         expect(toYearly(300_000, 'month')).toBe(3_600_000);
     });
     it('bolak-balik konsisten', () => {
-        for (const mode of ['week', 'month']) {
+        for (const mode of ['week', 'month'] as const) {
             const yearly = toYearly(123_456, mode);
             expect(fromYearly(yearly, mode)).toBeCloseTo(123_456, 6);
         }

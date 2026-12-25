@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildReport, monthDays, savingsByGoalOf } from '../report';
 import { initialState } from '../state';
 // laporan Oktober dengan referensi tanggal yang pasti, supaya hasil tidak bergantung hari ini
-const at = (iso) => new Date(iso[0], iso[1], iso[2]);
+const at = (iso: [number, number, number]) => new Date(iso[0], iso[1], iso[2]);
 function base() {
     const state = initialState();
     state.mode = 'week';
@@ -70,9 +70,9 @@ describe('buildReport', () => {
     });
     it('savingsByGoalOf mengabaikan kategori dan goalId yang kosong', () => {
         expect(savingsByGoalOf([
-            { id: 'e1', date: '2026-10-01', categoryId: 'tabungan', note: '', amount: 10_000, goalId: 'g1' },
-            { id: 'e2', date: '2026-10-01', categoryId: 'tabungan', note: '', amount: 5_000 },
-            { id: 'e3', date: '2026-10-01', categoryId: 'makan', note: '', amount: 7_000, goalId: 'g1' },
+            { categoryId: 'tabungan', amount: 10_000, goalId: 'g1' },
+            { categoryId: 'tabungan', amount: 5_000 },
+            { categoryId: 'makan', amount: 7_000, goalId: 'g1' },
         ])).toEqual({ g1: 10_000 });
     });
 });

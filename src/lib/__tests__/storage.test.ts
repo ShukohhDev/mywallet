@@ -17,8 +17,8 @@ const legacy = {
 describe('migrasi kategori lama ke 5 kategori', () => {
     it('memecah Transport & Pulsa 20% menjadi transport 15% + pulsa 5%', () => {
         const state = sanitize(legacy);
-        const transport = state.categories.find((category) => category.id === 'transport');
-        const pulsa = state.categories.find((category) => category.id === 'pulsa');
+        const transport = state.categories.find((category) => category.id === 'transport')!;
+        const pulsa = state.categories.find((category) => category.id === 'pulsa')!;
         expect(transport.ratio).toBeCloseTo(0.15, 9);
         expect(pulsa.ratio).toBeCloseTo(0.05, 9);
         expect(transport.name).toBe('Transportasi/bensin');
@@ -33,8 +33,8 @@ describe('migrasi kategori lama ke 5 kategori', () => {
                 ? { ...category, ratio: 0.15 }
                 : category);
         const state = sanitize({ ...legacy, categories: custom });
-        const transport = state.categories.find((category) => category.id === 'transport');
-        const pulsa = state.categories.find((category) => category.id === 'pulsa');
+        const transport = state.categories.find((category) => category.id === 'transport')!;
+        const pulsa = state.categories.find((category) => category.id === 'pulsa')!;
         expect(transport.ratio).toBeCloseTo(0.1875, 9);
         expect(pulsa.ratio).toBeCloseTo(0.0625, 9);
         const sum = state.categories.reduce((total, category) => total + category.ratio, 0);

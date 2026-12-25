@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { buildCashflow, derive, expenseLast7Days } from '../derive';
 import { initialState } from '../state';
+import type { PeriodMode } from '../../types/finance';
 const now = new Date(2026, 9, 10); // Sabtu, 10 Oktober 2026
-function base(mode, allowance) {
+function base(mode: PeriodMode, allowance: number) {
     const state = initialState();
     state.mode = mode;
     state.allowance = allowance;

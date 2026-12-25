@@ -43,6 +43,6 @@ describe('pythonApi', () => {
         }));
         const res = await pullFromPythonBackend('budi');
         expect(res.success).toBe(true);
-        expect(res.state?.allowance).toBe(750_000);
+        expect((res.state as { allowance?: number } | undefined)?.allowance).toBe(750_000);
     });
 });

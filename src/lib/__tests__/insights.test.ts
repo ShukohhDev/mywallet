@@ -9,7 +9,7 @@ function base() {
     state.allowance = 700_000;
     return state;
 }
-function expense(date, categoryId, amount) {
+function expense(date: string, categoryId: string, amount: number) {
     return { id: `e-${date}-${categoryId}`, date, categoryId, note: '', amount };
 }
 const goal = {

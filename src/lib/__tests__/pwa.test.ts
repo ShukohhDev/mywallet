@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-function pick(modules) {
+function pick(modules: Record<string, unknown>): string {
     const [content] = Object.values(modules);
     if (typeof content !== 'string')
         throw new Error('hasil glob kosong');
@@ -21,8 +21,8 @@ describe('pwa', () => {
         expect(manifest.display).toBe('standalone');
         expect(manifest.lang).toBe('id');
         expect(Array.isArray(manifest.icons) && manifest.icons.length > 0).toBe(true);
-        expect(manifest.icons.some((icon) => icon.sizes === '192x192')).toBe(true);
-        expect(manifest.icons.some((icon) => icon.sizes === '512x512')).toBe(true);
+        expect(manifest.icons.some((icon: { sizes?: string }) => icon.sizes === '192x192')).toBe(true);
+        expect(manifest.icons.some((icon: { sizes?: string }) => icon.sizes === '512x512')).toBe(true);
         const html = htmlRaw();
         expect(html).toContain('rel="manifest" href="/manifest.webmanifest"');
         expect(html).toContain('name="theme-color"');

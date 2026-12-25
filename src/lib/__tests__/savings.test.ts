@@ -4,14 +4,14 @@ const n = 60;
 const target = 10_000_000;
 describe('requiredDeposit', () => {
     it('menyetor tanpa saldo awal menghasilkan FV yang benar', () => {
-        const deposit = requiredDeposit({ target, saved: 0, months: n });
+        const deposit = requiredDeposit({ target, saved: 0, months: n })!;
         expect(deposit).not.toBeNull();
         const fv = futureValue({ target, saved: 0, deposit: deposit, months: n });
         expect(fv).toBeCloseTo(target, 0);
     });
     it('saldo awal yang tumbuh menurunkan kebutuhan setoran', () => {
-        const noBalance = requiredDeposit({ target, saved: 0, months: n });
-        const withBalance = requiredDeposit({ target, saved: 2_000_000, months: n });
+        const noBalance = requiredDeposit({ target, saved: 0, months: n })!;
+        const withBalance = requiredDeposit({ target, saved: 2_000_000, months: n })!;
         expect(withBalance).toBeLessThan(noBalance);
     });
     it('target sudah terlampaui → setoran 0', () => {
@@ -23,8 +23,8 @@ describe('requiredDeposit', () => {
 });
 describe('monthsToTarget', () => {
     it('balik konsisten dengan requiredDeposit', () => {
-        const deposit = requiredDeposit({ target, saved: 0, months: n });
-        const months = monthsToTarget({ target, saved: 0, deposit });
+        const deposit = requiredDeposit({ target, saved: 0, months: n })!;
+        const months = monthsToTarget({ target, saved: 0, deposit })!;
         expect(months).toBeGreaterThanOrEqual(n - 1);
         expect(months).toBeLessThanOrEqual(n + 1);
         expect(futureValue({ target, saved: 0, deposit, months: months - 1 })).toBeLessThan(target);

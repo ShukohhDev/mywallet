@@ -3,7 +3,8 @@ import { MAX_ACTIVITY, appendActivity, diffActivity } from '../activity';
 import { initialState } from '../state';
 import { sanitize } from '../storage';
 import { formatIDR } from '../money';
-function stateWith(patch) {
+import type { AppState } from '../../types/finance';
+function stateWith(patch: Partial<AppState>): AppState {
     return { ...initialState(), ...patch };
 }
 describe('catatan aktivitas', () => {

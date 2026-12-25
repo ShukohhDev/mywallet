@@ -2,13 +2,13 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createElement } from 'react';
 import { flushSync } from 'react-dom';
-import { createRoot } from 'react-dom/client';
+import { createRoot, type Root } from 'react-dom/client';
 import { AuthGate } from '../react/AuthGate';
 import { getDeviceTheme, setDeviceTheme } from '../../lib/prefs.js';
 
 describe('AuthGate component', () => {
-  let container;
-  let root;
+  let container: HTMLDivElement;
+  let root: Root;
 
   beforeEach(() => {
     window.localStorage.clear();
@@ -21,7 +21,7 @@ describe('AuthGate component', () => {
   });
 
   afterEach(() => {
-    root?.unmount();
+    root.unmount();
     container.remove();
   });
 
@@ -30,11 +30,11 @@ describe('AuthGate component', () => {
       root.render(createElement(AuthGate, { onAuthed: () => {} }));
     });
 
-    const topActions = container.querySelector('.auth-top-actions');
+    const topActions = container.querySelector('.auth-top-actions')!;
     expect(topActions).toBeTruthy();
 
-    const themeBtn = topActions.querySelector('#btn-auth-theme');
-    const langBtn = topActions.querySelector('.btn-lang-toggle');
+    const themeBtn = topActions.querySelector<HTMLButtonElement>('#btn-auth-theme')!;
+    const langBtn = topActions.querySelector<HTMLButtonElement>('.btn-lang-toggle')!;
     expect(themeBtn).toBeTruthy();
     expect(langBtn).toBeTruthy();
 
@@ -48,7 +48,7 @@ describe('AuthGate component', () => {
     expect(getDeviceTheme()).toBe('dark');
 
     flushSync(() => {
-      container.querySelector('#btn-auth-theme').click();
+      container.querySelector<HTMLButtonElement>('#btn-auth-theme')!.click();
     });
     expect(document.documentElement.dataset.theme).toBe('light');
     expect(getDeviceTheme()).toBe('light');

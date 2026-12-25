@@ -60,12 +60,12 @@ describe('notifyDue', () => {
     afterEach(() => {
         vi.unstubAllGlobals();
     });
-    function stubNotification(permission) {
-        const calls = [];
+    function stubNotification(permission: NotificationPermission) {
+        const calls: Array<{ title: string; body?: string }> = [];
         class FakeNotification {
             static permission = permission;
             static requestPermission = vi.fn(async () => 'granted');
-            constructor(title, options) {
+            constructor(title: string, options?: NotificationOptions) {
                 calls.push({ title, body: options?.body });
             }
         }

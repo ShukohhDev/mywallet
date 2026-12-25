@@ -12,8 +12,9 @@ describe('roundTo500', () => {
         expect(roundTo500(-500)).toBe(0);
     });
 });
+import type { Category } from '../../types/finance';
 describe('roundAllocationCategories', () => {
-    const baseCategories = [
+    const baseCategories: Category[] = [
         { id: 'makan', name: 'Makan', ratio: 0.5, builtin: true, color: '#f59e0b', kind: 'harian' },
         { id: 'jajan', name: 'Jajan', ratio: 0.3, builtin: true, color: '#3b82f6', kind: 'keinginan' },
         { id: 'tabungan', name: 'Tabungan', ratio: 0.2, builtin: true, color: '#10b981', kind: 'tabungan' },
@@ -30,7 +31,7 @@ describe('roundAllocationCategories', () => {
         expect(totalAllocated).toBe(allowance);
     });
     it('menangani kategori ganjil seimbang (contoh 100.000 dibagi 3)', () => {
-        const categories = [
+        const categories: Category[] = [
             { id: 'a', name: 'A', ratio: 1 / 3, builtin: true, color: '#1', kind: 'harian' },
             { id: 'b', name: 'B', ratio: 1 / 3, builtin: true, color: '#2', kind: 'keinginan' },
             { id: 'c', name: 'C', ratio: 1 / 3, builtin: true, color: '#3', kind: 'tabungan' },
@@ -50,7 +51,7 @@ describe('roundAllocationCategories', () => {
         expect(roundAllocationCategories(baseCategories, 0)).toEqual(baseCategories);
     });
     it('mengabaikan kategori nonaktif (off)', () => {
-        const categoriesWithOff = [
+        const categoriesWithOff: Category[] = [
             ...baseCategories,
             { id: 'darurat', name: 'Darurat', ratio: 0, builtin: false, color: '#999', kind: 'tabungan', off: true },
         ];
@@ -62,7 +63,7 @@ describe('roundAllocationCategories', () => {
 });
 describe('allocationFor', () => {
     it('mengembalikan nominal yang sudah dibulatkan ke kelipatan 500', () => {
-        const categories = [
+        const categories: Category[] = [
             { id: 'makan', name: 'Makan', ratio: 0.333333, builtin: true, color: '#f59e0b', kind: 'harian' },
         ];
         const nominal = allocationFor(100000, 'makan', categories);

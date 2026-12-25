@@ -20,7 +20,7 @@ describe('exportXlsx', () => {
         await exportXlsx(base());
         expect(mocks.writeExcelFile).toHaveBeenCalledTimes(1);
         const sheets = mocks.writeExcelFile.mock.calls[0][0];
-        expect(sheets.map((s) => s.sheet)).toEqual(['Transaksi', 'Ringkasan Kategori', 'Ringkasan Bulan']);
+        expect(sheets.map((s: { sheet: string }) => s.sheet)).toEqual(['Transaksi', 'Ringkasan Kategori', 'Ringkasan Bulan']);
         const tx = sheets[0].data;
         expect(tx).toHaveLength(4); // header + 2 pengeluaran + 1 pemasukan
         expect(tx[1][0].value.toISOString().slice(0, 10)).toBe('2026-10-03');
