@@ -1,0 +1,37 @@
+import type { ReactNode } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { CatatSummaryBar, type CatatSummaryBarProps } from './CatatSummaryBar';
+import { KewajibanSummaryBar, type KewajibanSummaryBarProps } from './KewajibanSummaryBar';
+import { AnalisisSummaryBar, type AnalisisSummaryBarProps } from './AnalisisSummaryBar';
+import { TabunganSummaryBar, type TabunganSummaryBarProps } from './TabunganSummaryBar';
+
+const roots = new WeakMap<HTMLElement, Root>();
+
+export function mountReactElement(container: HTMLElement | null, element: ReactNode): () => void {
+  if (!container) return () => {};
+  let root = roots.get(container);
+  if (!root) {
+    root = createRoot(container);
+    roots.set(container, root);
+  }
+  root.render(element);
+  return () => {
+    const active = roots.get(container);
+    if (active) {
+      active.unmount();
+      roots.delete(container);
+    }
+  };
+}
+
+export const mountCatatSummary = (el: HTMLElement | null, props: CatatSummaryBarProps) =>
+  mountReactElement(el, <CatatSummaryBar {...props} />);
+
+export const mountKewajibanSummary = (el: HTMLElement | null, props: KewajibanSummaryBarProps) =>
+  mountReactElement(el, <KewajibanSummaryBar {...props} />);
+
+export const mountAnalisisSummary = (el: HTMLElement | null, props: AnalisisSummaryBarProps) =>
+  mountReactElement(el, <AnalisisSummaryBar {...props} />);
+
+export const mountTabunganSummary = (el: HTMLElement | null, props: TabunganSummaryBarProps) =>
+  mountReactElement(el, <TabunganSummaryBar {...props} />);

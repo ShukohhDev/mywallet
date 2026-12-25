@@ -72,6 +72,12 @@ import { renderWeekCard } from './components/WeekCard.js';
 import { renderWhatIfPanel } from './components/WhatIfPanel.js';
 import { renderWishlistPanel } from './components/WishlistPanel.js';
 import { mountBerandaReact } from './components/react/mountBeranda';
+import {
+  mountCatatSummary,
+  mountKewajibanSummary,
+  mountAnalisisSummary,
+  mountTabunganSummary,
+} from './components/react/mountReactPanels';
 import { ICON_BELL, NAV_SVG_ICONS } from './components/icons.js';
 
 const SUN_ICON = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>`;
@@ -161,6 +167,7 @@ function mountAppShell(container, { user, onLogout }) {
   let notifOpen = false;
   let cleanupNotifCenter = null;
   let cleanupBerandaReact = null;
+  const reactCleanups: Record<string, () => void> = {};
   let isScrolled = false;
 
   let isDesktop = typeof window !== 'undefined'
@@ -341,7 +348,8 @@ function mountAppShell(container, { user, onLogout }) {
       </main>
 
       <div id="nav-catat" class="nav-section">
-        <div class="panel-hero-banner">
+        <div id="slot-catat-react"></div>
+        <div class="panel-hero-banner" style="display: none;">
           <div class="panel-hero-main">
             <div class="panel-hero-icon">${NAV_SVG_ICONS['nav-catat'] || ''}</div>
             <div class="panel-hero-body">
@@ -395,7 +403,8 @@ function mountAppShell(container, { user, onLogout }) {
       </div>
 
       <div id="nav-kewajiban" class="nav-section">
-        <div class="panel-hero-banner">
+        <div id="slot-kewajiban-react"></div>
+        <div class="panel-hero-banner" style="display: none;">
           <div class="panel-hero-main">
             <div class="panel-hero-icon">${NAV_SVG_ICONS['nav-kewajiban'] || ''}</div>
             <div class="panel-hero-body">
@@ -411,7 +420,8 @@ function mountAppShell(container, { user, onLogout }) {
       </div>
 
       <div id="nav-analisis" class="nav-section">
-        <div class="panel-hero-banner">
+        <div id="slot-analisis-react"></div>
+        <div class="panel-hero-banner" style="display: none;">
           <div class="panel-hero-main">
             <div class="panel-hero-icon">${NAV_SVG_ICONS['nav-analisis'] || ''}</div>
             <div class="panel-hero-body">
@@ -433,7 +443,8 @@ function mountAppShell(container, { user, onLogout }) {
       </div>
 
       <div id="nav-tabungan" class="nav-section">
-        <div class="panel-hero-banner">
+        <div id="slot-tabungan-react"></div>
+        <div class="panel-hero-banner" style="display: none;">
           <div class="panel-hero-main">
             <div class="panel-hero-icon">${NAV_SVG_ICONS['nav-tabungan'] || ''}</div>
             <div class="panel-hero-body">
@@ -985,7 +996,25 @@ function mountAppShell(container, { user, onLogout }) {
     safeSlot('#slot-challenge', (slot) => renderChallengeCard(slot, { state, derived, lang: language }));
     safeSlot('#slot-tips', (slot) => renderTipsPanel(slot, { tips: buildTips(state, derived, language), lang: language }));
 
-    // Catat
+    // Catat & Bento React TSX Panels
+    safeSlot('#slot-catat-react', (slot) => {
+      reactCleanups.catat = mountCatatSummary(slot, {
+        state,
+        derived,
+        lang: language,
+        onQuickExpense: () => toggleQuick('expense'),
+        onQuickIncome: () => toggleQuick('income'),
+      });
+    });
+    safeSlot('#slot-kewajiban-react', (slot) => {
+      reactCleanups.kewajiban = mountKewajibanSummary(slot, { state, lang: language });
+    });
+    safeSlot('#slot-analisis-react', (slot) => {
+      reactCleanups.analisis = mountAnalisisSummary(slot, { state, derived, lang: language });
+    });
+    safeSlot('#slot-tabungan-react', (slot) => {
+      reactCleanups.tabungan = mountTabunganSummary(slot, { state, lang: language });
+    });
     safeSlot('#slot-expenses', (slot) => renderExpensesPanel(slot, { state, getState: store.getState, update: store.update, notify, lang: language }));
     safeSlot('#slot-income', (slot) => renderIncomePanel(slot, { state, getState: store.getState, update: store.update, notify, lang: language }));
     safeSlot('#slot-shopping-list', (slot) => renderShoppingListCard(slot, { state, getState: store.getState, update: store.update, notify, lang: language }));
@@ -1250,6 +1279,7 @@ function mountAppShell(container, { user, onLogout }) {
       cleanupBerandaReact();
       cleanupBerandaReact = null;
     }
+    Object.values(reactCleanups).forEach((fn) => fn());
     if (cleanupNotifCenter) {
       cleanupNotifCenter();
       cleanupNotifCenter = null;
