@@ -40,7 +40,6 @@ import {
   CheckIcon,
   LogoutIcon,
   MoonIcon,
-  NAV_ICONS,
   SunIcon,
 } from './components/react/icons';
 import { AuthGate } from './components/react/AuthGate';
@@ -441,7 +440,6 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
   ];
 
   const unreadCount = notifications.filter((n) => !n.read).length;
-  const userWalletsCount = state.wallets.filter((w) => w.id !== 'end-savings').length;
   const isBerandaOpen = !openPanel || openPanel === 'nav-beranda';
 
   const quickActionsNode = (prefix: string) => (
@@ -637,22 +635,6 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
             onChangePeriod={() => setPickerOpen(true)}
           />
         </div>
-        <div className="panel-hero-banner" style={{ display: 'none' }}>
-          <div className="panel-hero-main">
-            <div className="panel-hero-icon">{NAV_ICONS['nav-beranda']}</div>
-            <div className="panel-hero-body">
-              <h2 className="panel-hero-title">{translate('hero.title', language)}</h2>
-              <p className="panel-hero-desc">{translate('hero.desc', language)}</p>
-            </div>
-          </div>
-          <div className="panel-hero-badge">
-            <span id="hero-period-badge">
-              {state.mode === 'week'
-                ? translate('hero.weekBadge', language)
-                : translate('hero.monthBadge', language)}
-            </span>
-          </div>
-        </div>
         <div id="slot-alerts">
           <AlertsPanel alerts={buildAlerts(state, derived, language)} lang={language} />
         </div>
@@ -702,16 +684,6 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
             onQuickIncome={() => toggleQuick('income')}
           />
         </div>
-        <div className="panel-hero-banner" style={{ display: 'none' }}>
-          <div className="panel-hero-badge">
-            <span id="catat-hero-badge">
-              {translate('hero.catat.badge', language, {
-                expenses: state.expenses.length,
-                incomes: state.incomes.length,
-              })}
-            </span>
-          </div>
-        </div>
         <div
           className="catat-mobile-switch"
           role="tablist"
@@ -755,16 +727,6 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
         <div id="slot-kewajiban-react">
           <KewajibanSummaryBar state={state} lang={language} />
         </div>
-        <div className="panel-hero-banner" style={{ display: 'none' }}>
-          <div className="panel-hero-badge">
-            <span id="kewajiban-hero-badge">
-              {translate('hero.kewajiban.badge', language, {
-                bills: state.bills.length,
-                debts: state.debts.length,
-              })}
-            </span>
-          </div>
-        </div>
         <div id="slot-obligations">
           <ObligationsPanel state={state} update={update} notify={notify} lang={language} />
         </div>
@@ -807,13 +769,6 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
         <div id="slot-tabungan-react">
           <TabunganSummaryBar state={state} lang={language} />
         </div>
-        <div className="panel-hero-banner" style={{ display: 'none' }}>
-          <div className="panel-hero-badge">
-            <span id="tabungan-hero-badge">
-              {translate('hero.tabungan.badge', language, { count: userWalletsCount })}
-            </span>
-          </div>
-        </div>
         <div className="tabungan-split-grid">
           <div className="tabungan-col tabungan-col-left" id="slot-endsavings">
             <EndSavingsCard state={state} update={update} notify={notify} lang={language} />
@@ -841,15 +796,6 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
       >
         <div id="slot-laporan-react">
           <LaporanSummaryBar state={state} lang={language} />
-        </div>
-        <div className="panel-hero-banner" style={{ display: 'none' }}>
-          <div className="panel-hero-badge">
-            <span id="laporan-hero-badge">
-              {state.mode === 'week'
-                ? translate('hero.laporan.weekBadge', language)
-                : translate('hero.laporan.monthBadge', language)}
-            </span>
-          </div>
         </div>
         <div id="slot-report">
           <ReportCard state={state} notify={notify} lang={language} />

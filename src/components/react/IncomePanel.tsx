@@ -6,40 +6,15 @@ import { END_SAVINGS_WALLET_ID, INCOME_SOURCES } from '../../lib/state';
 import { uid } from '../../lib/id';
 import { deleteReceipt, saveReceipt } from '../../lib/receipts';
 import { translate } from '../../lib/i18n';
+import { applyDestination, destinationKey, parseDestination } from '../../lib/destination';
 import { MoneyInput } from './ui/MoneyInput';
 import { ReceiptView } from './ui/ReceiptView';
-
-function destinationKey(dest?: IncomeDestination): string {
-  if (!dest || dest.kind === 'jajan') return 'jajan';
-  if (dest.kind === 'pot') return 'pot';
-  return `wallet:${dest.walletId}`;
-}
-
-function parseDestination(raw: string): IncomeDestination {
-  if (!raw || raw === 'jajan') return { kind: 'jajan' };
-  if (raw === 'pot') return { kind: 'pot' };
-  if (raw.startsWith('wallet:')) return { kind: 'wallet', walletId: raw.slice(7) };
-  return { kind: 'jajan' };
-}
 
 function destinationLabel(state: AppState, dest?: IncomeDestination): string {
   if (!dest || dest.kind === 'jajan') return '';
   if (dest.kind === 'pot') return 'Saku Tabungan';
   const wallet = state.wallets.find((w) => w.id === dest.walletId);
   return wallet ? wallet.name : 'Dompet';
-}
-
-function applyDestinationLocal(state: AppState, dest: IncomeDestination | undefined, delta: number): AppState {
-  if (!dest || dest.kind === 'jajan' || delta === 0) return state;
-  if (dest.kind === 'pot') {
-    return { ...state, endSavings: Math.max(0, state.endSavings + delta) };
-  }
-  return {
-    ...state,
-    wallets: state.wallets.map((w) =>
-      w.id === dest.walletId ? { ...w, balance: Math.max(0, w.balance + delta) } : w,
-    ),
-  };
 }
 
 export interface IncomePanelProps {
@@ -82,8 +57,8 @@ export function IncomePanel({ state, update, notify, lang = 'id' }: IncomePanelP
       update((s) => {
         const previous = s.incomes.find((item) => item.id === editingId);
         if (!previous) return s;
-        let next = applyDestinationLocal(s, previous.destination, -previous.amount);
-        next = applyDestinationLocal(next, destination, amount);
+        let next = applyDestination(s, previous.destination, -previous.amount);
+        next = applyDestination(next, destination, amount);
         return {
           ...next,
           incomes: next.incomes.map((item) =>
@@ -102,7 +77,7 @@ export function IncomePanel({ state, update, notify, lang = 'id' }: IncomePanelP
         destination,
         receiptId: receiptId ?? undefined,
       };
-      update((s) => applyDestinationLocal({ ...s, incomes: [income, ...s.incomes] }, destination, amount));
+      update((s) => applyDestination({ ...s, incomes: [income, ...s.incomes] }, destination, amount));
     }
     resetForm();
   }
@@ -113,7 +88,7 @@ export function IncomePanel({ state, update, notify, lang = 'id' }: IncomePanelP
     if (!target) return;
 
     update((prev) => {
-      const afterBal = applyDestinationLocal(prev, target.destination, -target.amount);
+      const afterBal = applyDestination(prev, target.destination, -target.amount);
       return { ...afterBal, incomes: prev.incomes.filter((item) => item.id !== id) };
     });
     if (target.receiptId) void deleteReceipt(target.receiptId);
@@ -124,7 +99,7 @@ export function IncomePanel({ state, update, notify, lang = 'id' }: IncomePanelP
         update((prev) => {
           const nextIncomes = [...prev.incomes];
           nextIncomes.splice(Math.min(index, nextIncomes.length), 0, { ...target, receiptId: undefined });
-          return { ...applyDestinationLocal(prev, target.destination, target.amount), incomes: nextIncomes };
+          return { ...applyDestination(prev, target.destination, target.amount), incomes: nextIncomes };
         }),
     });
   }
