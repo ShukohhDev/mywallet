@@ -77,6 +77,9 @@ import {
   mountKewajibanSummary,
   mountAnalisisSummary,
   mountTabunganSummary,
+  mountLaporanSummary,
+  mountDataSummary,
+  mountAdminSummary,
 } from './components/react/mountReactPanels';
 import { ICON_BELL, NAV_SVG_ICONS } from './components/icons.js';
 
@@ -468,7 +471,8 @@ function mountAppShell(container, { user, onLogout }) {
       </div>
 
       <div id="nav-laporan" class="nav-section">
-        <div class="panel-hero-banner">
+        <div id="slot-laporan-react"></div>
+        <div class="panel-hero-banner" style="display: none;">
           <div class="panel-hero-main">
             <div class="panel-hero-icon">${NAV_SVG_ICONS['nav-laporan'] || ''}</div>
             <div class="panel-hero-body">
@@ -484,7 +488,8 @@ function mountAppShell(container, { user, onLogout }) {
       </div>
 
       <div id="nav-data" class="nav-section">
-        <div class="panel-hero-banner">
+        <div id="slot-data-react"></div>
+        <div class="panel-hero-banner" style="display: none;">
           <div class="panel-hero-main">
             <div class="panel-hero-icon">${NAV_SVG_ICONS['nav-data'] || ''}</div>
             <div class="panel-hero-body">
@@ -507,6 +512,7 @@ function mountAppShell(container, { user, onLogout }) {
 
       ${isAdmin() ? `
         <div id="nav-admin" class="nav-section">
+          <div id="slot-admin-react"></div>
           <div id="slot-admin"></div>
         </div>
       ` : ''}
@@ -1039,9 +1045,20 @@ function mountAppShell(container, { user, onLogout }) {
     safeSlot('#slot-seasonal', (slot) => renderSeasonalPanel(slot, { state, derived, getState: store.getState, update: store.update, notify, lang: language }));
 
     // Laporan
+    safeSlot('#slot-laporan-react', (slot) => {
+      reactCleanups.laporan = mountLaporanSummary(slot, { state, lang: language });
+    });
     safeSlot('#slot-report', (slot) => renderReportCard(slot, { state, notify, lang: language }));
 
     // Data
+    safeSlot('#slot-data-react', (slot) => {
+      reactCleanups.data = mountDataSummary(slot, {
+        user,
+        state,
+        cloudStatus: store.getCloudStatus(),
+        lang: language,
+      });
+    });
     safeSlot('#slot-theme-picker', (slot) => {
       renderThemePickerCard(slot, {
         colorTheme: state.colorTheme ?? 'emerald',
@@ -1079,6 +1096,9 @@ function mountAppShell(container, { user, onLogout }) {
 
     // Admin
     if (isAdmin()) {
+      safeSlot('#slot-admin-react', (slot) => {
+        reactCleanups.admin = mountAdminSummary(slot, { currentUser: user, lang: language });
+      });
       safeSlot('#slot-admin', (slot) => {
         if (openPanel === 'nav-admin') {
           renderAdminPanel(slot, { currentUser: user, notify, lang: language });

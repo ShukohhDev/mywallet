@@ -4,6 +4,9 @@ import { CatatSummaryBar, type CatatSummaryBarProps } from './CatatSummaryBar';
 import { KewajibanSummaryBar, type KewajibanSummaryBarProps } from './KewajibanSummaryBar';
 import { AnalisisSummaryBar, type AnalisisSummaryBarProps } from './AnalisisSummaryBar';
 import { TabunganSummaryBar, type TabunganSummaryBarProps } from './TabunganSummaryBar';
+import { LaporanSummaryBar, type LaporanSummaryBarProps } from './LaporanSummaryBar';
+import { DataSummaryBar, type DataSummaryBarProps } from './DataSummaryBar';
+import { AdminSummaryBar, type AdminSummaryBarProps } from './AdminSummaryBar';
 
 const roots = new WeakMap<HTMLElement, Root>();
 
@@ -35,3 +38,12 @@ export const mountAnalisisSummary = (el: HTMLElement | null, props: AnalisisSumm
 
 export const mountTabunganSummary = (el: HTMLElement | null, props: TabunganSummaryBarProps) =>
   mountReactElement(el, <TabunganSummaryBar {...props} />);
+
+export const mountLaporanSummary = (el: HTMLElement | null, props: LaporanSummaryBarProps) =>
+  mountReactElement(el, <LaporanSummaryBar {...props} />);
+
+export const mountDataSummary = (el: HTMLElement | null, props: DataSummaryBarProps) =>
+  mountReactElement(el, <DataSummaryBar {...props} />);
+
+export const mountAdminSummary = (el: HTMLElement | null, props: AdminSummaryBarProps) =>
+  mountReactElement(el, <AdminSummaryBar {...props} />);
