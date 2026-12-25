@@ -337,7 +337,14 @@ export function logout() {
         // no-op
     }
 }
-export async function fetchRegisteredUsers() {
+export interface AdminUserRow {
+  username: string;
+  role: string;
+  created_at?: string;
+  last_login?: string;
+}
+
+export async function fetchRegisteredUsers(): Promise<AdminUserRow[]> {
     const supabase = getSupabaseClient();
     if (supabase) {
         try {

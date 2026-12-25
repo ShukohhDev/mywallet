@@ -5,6 +5,41 @@ export type Language = 'id' | 'en';
 export type CategoryKind = 'harian' | 'keinginan' | 'tabungan';
 export type LifestyleId = 'hemat' | 'seimbang' | 'santai';
 export type ProfileId = 'tinggal-rumah' | 'kos';
+export type ViewGranularity = 'day' | 'week' | 'month' | 'year';
+export type ChartType = 'bar' | 'line' | 'donut' | 'category';
+
+export interface WishlistItem {
+  id: string;
+  name: string;
+  price: number;
+  saved: number;
+}
+
+export interface SeasonalFund {
+  id: string;
+  name: string;
+  target: number;
+  saved: number;
+  dueDate?: string;
+}
+
+export interface Debt {
+  id: string;
+  name: string;
+  total: number;
+  paid: number;
+  installment: number;
+  dueDay: number;
+}
+
+export interface Bill {
+  id: string;
+  name: string;
+  amount: number;
+  dueDay: number;
+  lastPaid?: string;
+  paidThisMonth?: number;
+}
 
 export interface Category {
   id: string;

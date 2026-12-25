@@ -1,10 +1,14 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from 'vitest';
-import { renderAuthGate } from '../AuthGate.js';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createElement } from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import { AuthGate } from '../react/AuthGate';
 import { getDeviceTheme, setDeviceTheme } from '../../lib/prefs.js';
 
 describe('AuthGate component', () => {
   let container;
+  let root;
 
   beforeEach(() => {
     window.localStorage.clear();
@@ -13,10 +17,18 @@ describe('AuthGate component', () => {
     setDeviceTheme('light');
     container = document.createElement('div');
     document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(() => {
+    root?.unmount();
+    container.remove();
   });
 
   it('menampilkan tombol tema di sebelah kiri tombol ganti bahasa dan mengubah tema', () => {
-    renderAuthGate(container, { onAuthed: () => {} });
+    flushSync(() => {
+      root.render(createElement(AuthGate, { onAuthed: () => {} }));
+    });
 
     const topActions = container.querySelector('.auth-top-actions');
     expect(topActions).toBeTruthy();
@@ -26,22 +38,19 @@ describe('AuthGate component', () => {
     expect(themeBtn).toBeTruthy();
     expect(langBtn).toBeTruthy();
 
-    // Pastikan tombol tema berada persis sebelum tombol bahasa (di sebelah kiri)
     expect(themeBtn.nextElementSibling).toBe(langBtn);
-
-    // Default tema terang (light)
     expect(document.documentElement.dataset.theme).toBe('light');
 
-    // Klik tombol tema -> beralih ke gelap (dark)
-    themeBtn.click();
+    flushSync(() => {
+      themeBtn.click();
+    });
     expect(document.documentElement.dataset.theme).toBe('dark');
     expect(getDeviceTheme()).toBe('dark');
 
-    // Klik tombol tema lagi -> beralih kembali ke terang (light)
-    const updatedThemeBtn = container.querySelector('#btn-auth-theme');
-    updatedThemeBtn.click();
+    flushSync(() => {
+      container.querySelector('#btn-auth-theme').click();
+    });
     expect(document.documentElement.dataset.theme).toBe('light');
     expect(getDeviceTheme()).toBe('light');
   });
 });
-

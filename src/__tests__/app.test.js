@@ -1,11 +1,17 @@
-// @vitest-environment jsdom
+﻿// @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { flushSync } from 'react-dom';
 import { mountApp } from '../App.js';
 import { register } from '../lib/auth.js';
 import { loadState } from '../lib/storage.js';
 import { formatIDR, daysBetween, toISO, addDays } from '../lib/money.js';
 import { periodRange } from '../lib/allocation.js';
 import { saveReceipt } from '../lib/receipts.js';
+
+vi.mock('../lib/rates.js', () => ({
+  refreshUsdRate: vi.fn(async () => undefined),
+  onRateUpdate: vi.fn(() => () => undefined),
+}));
 
 vi.mock('../lib/receipts.js', () => ({
   saveReceipt: vi.fn(async () => 'rcp-mock'),
@@ -19,36 +25,46 @@ let unmount;
 const setValue = (selector, value) => {
   const input = container.querySelector(selector);
   if (!input) throw new Error(`elemen ${selector} tidak ditemukan`);
-  const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-  setter.call(input, value);
-  input.dispatchEvent(new Event('input', { bubbles: true }));
+  flushSync(() => {
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+    setter.call(input, value);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
   return input;
 };
 
 const setSelect = (selector, value) => {
   const select = container.querySelector(selector);
   if (!select) throw new Error(`elemen ${selector} tidak ditemukan`);
-  const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
-  setter.call(select, value);
-  select.dispatchEvent(new Event('change', { bubbles: true }));
+  flushSync(() => {
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
+    setter.call(select, value);
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  });
 };
 
 const pickDay = (groupId, day) => {
   const button = container.querySelector(`#${groupId} [data-day="${day}"]`);
   if (!button) throw new Error(`tanggal ${day} di ${groupId} tidak ditemukan`);
-  button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  flushSync(() => {
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  });
 };
 
 const click = (selector) => {
   const element = container.querySelector(selector);
   if (!element) throw new Error(`elemen ${selector} tidak ditemukan`);
-  element.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  flushSync(() => {
+    element.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  });
 };
 
 const clickText = (selector, text) => {
   const element = [...container.querySelectorAll(selector)].find((item) => item.textContent?.includes(text));
   if (!element) throw new Error(`elemen ${selector} berisi "${text}" tidak ditemukan`);
-  element.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  flushSync(() => {
+    element.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  });
 };
 
 beforeEach(async () => {
@@ -83,7 +99,7 @@ describe('alur aplikasi', () => {
     expect(cards).toHaveLength(2);
 
     const kos = cards.find((card) => card.textContent?.includes('Tinggal di Kos'));
-    kos.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    flushSync(() => { kos.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
     expect(container.querySelector('.wizard-card')).toBeNull();
 
     click('.period-option');
@@ -134,7 +150,7 @@ describe('alur aplikasi', () => {
     const transportInput = container.querySelector('#alloc-transport');
     expect(transportInput).toBeTruthy();
     setValue('#alloc-transport', '0');
-    transportInput.dispatchEvent(new Event('blur'));
+    flushSync(() => { transportInput.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); });
 
     // Ganti profil ke Tinggal di Kos
     clickText('button', 'Periode: 1 Minggu');
@@ -217,7 +233,7 @@ describe('alur aplikasi', () => {
     expect(dayCell?.querySelector('.cal-dot-bill')).toBeTruthy();
     expect(dayCell?.getAttribute('title')).toContain('Internet rumah');
 
-    dayCell.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    flushSync(() => { dayCell.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
     const detail = container.querySelector('.cal-detail');
     expect(detail.textContent).toContain('Internet rumah');
     expect(detail.textContent).toContain('Tagihan');
@@ -274,8 +290,8 @@ describe('alur aplikasi', () => {
     const input = container.querySelector('#exp-receipt');
     const file = new File(['bukti'], 'bukti.png', { type: 'image/png' });
     Object.defineProperty(input, 'files', { value: [file], configurable: true });
-    input.dispatchEvent(new Event('change', { bubbles: true }));
-    await Promise.resolve();
+    flushSync(() => { input.dispatchEvent(new Event('change', { bubbles: true })); });
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(saveReceipt).toHaveBeenCalledWith(file);
     expect(container.textContent).toContain('Bukti terlampir');
 
@@ -305,15 +321,17 @@ describe('alur aplikasi', () => {
     click('.fab:not(.fab-theme)');
     expect(container.querySelector('.calc-pop')).not.toBeNull();
 
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    flushSync(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
     expect(container.querySelector('.calc-pop')).toBeNull();
 
     click('.fab:not(.fab-theme)');
+    const key7 = [...container.querySelectorAll('.calc-pop .calc-key')].find((b) => b.textContent === '7');
+    flushSync(() => { key7.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
     const useNumber = [...container.querySelectorAll('.calc-pop button')].find((button) =>
       button.textContent?.includes('Pakai angka'),
     );
     expect(useNumber).toBeTruthy();
-    useNumber.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    flushSync(() => { useNumber.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
     expect(container.querySelector('.calc-pop')).toBeNull();
   });
 
@@ -340,7 +358,7 @@ describe('alur aplikasi', () => {
     const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
     const type = (inp, value) => {
       setter.call(inp, value);
-      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      flushSync(() => { inp.dispatchEvent(new Event('input', { bubbles: true })); });
     };
     type(nameInput, 'HP baru');
     type(priceInput, '500000');
@@ -349,7 +367,7 @@ describe('alur aplikasi', () => {
     expect(wishCard.textContent).toContain('500.000');
     const setor = [...wishCard.querySelectorAll('button')].find((button) => button.textContent === 'Setor');
     expect(setor).toBeTruthy();
-    setor.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    flushSync(() => { setor.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
 
     expect(wishCard.textContent).toContain('(10%)');
     expect(wishCard.textContent).toContain('setoran tercatat');
@@ -388,7 +406,7 @@ describe('alur aplikasi', () => {
     setValue('#qk-amount', '18000');
     setSelect('#qk-wallet', 'wallet-tunai');
     const form = container.querySelector('#qk-amount').closest('form');
-    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    flushSync(() => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
 
     expect(container.querySelector('.toast')?.textContent).toContain('Pengeluaran dicatat');
     expect(container.querySelector('#qk-amount')).toBeTruthy();
@@ -402,7 +420,7 @@ describe('alur aplikasi', () => {
     expect(container.querySelector('.quick-pop #qk-source')).not.toBeNull();
     setValue('#qk-amount', '50000');
     const incomeForm = container.querySelector('#qk-amount').closest('form');
-    incomeForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    flushSync(() => { incomeForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
 
     expect(container.querySelector('.toast')?.textContent).toContain('Pemasukan dicatat');
     const incomeRow = [...container.querySelectorAll('#nav-catat .tx')].find((li) => li.querySelector('.tx-in'));
@@ -422,18 +440,18 @@ describe('alur aplikasi', () => {
     window.dispatchEvent(new Event('scroll'));
     await new Promise((resolve) => setTimeout(resolve, 50));
 
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'e' }));
+    flushSync(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'e' })); });
     expect(container.querySelector('.quick-pop #qk-amount')).not.toBeNull();
 
     const amount = container.querySelector('#qk-amount');
-    amount.dispatchEvent(new KeyboardEvent('keydown', { key: 'p', bubbles: true }));
+    flushSync(() => { amount.dispatchEvent(new KeyboardEvent('keydown', { key: 'p', bubbles: true })); });
     expect(container.querySelector('.quick-pop #qk-amount')).not.toBeNull();
     expect(container.querySelector('.quick-pop #qk-source')).toBeNull();
 
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'e' }));
+    flushSync(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'e' })); });
     expect(container.querySelector('.quick-pop')).toBeNull();
 
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'p' }));
+    flushSync(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'p' })); });
     expect(container.querySelector('.quick-pop #qk-source')).not.toBeNull();
 
     Object.defineProperty(window, 'scrollY', { value: 0, writable: true, configurable: true });
@@ -448,7 +466,7 @@ describe('alur aplikasi', () => {
 
     clickText('.section-nav-actions button', '+ Pengeluaran');
     expect(container.querySelector('.quick-pop')).not.toBeNull();
-    document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    flushSync(() => { document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); });
     expect(container.querySelector('.quick-pop')).toBeNull();
 
     Object.defineProperty(window, 'scrollY', { value: 0, writable: true, configurable: true });
@@ -468,7 +486,7 @@ describe('alur aplikasi', () => {
     const navExpenseBtn = container.querySelector('.section-nav-actions .btn-quick-expense');
     expect(navExpenseBtn).toBeTruthy();
 
-    navExpenseBtn.click();
+    flushSync(() => { navExpenseBtn.click(); });
 
     // Popover terbuka dan tidak terpotong (memiliki elemen form)
     const popover = container.querySelector('.section-nav-actions .quick-pop');
@@ -478,12 +496,12 @@ describe('alur aplikasi', () => {
     // Cek tombol pemasukan di sticky nav juga dapat membuka popover pemasukan
     const navIncomeBtn = container.querySelector('.section-nav-actions .btn-quick-income');
     expect(navIncomeBtn).toBeTruthy();
-    navIncomeBtn.click();
+    flushSync(() => { navIncomeBtn.click(); });
     const incomePop = container.querySelector('.section-nav-actions .quick-pop');
     expect(incomePop?.querySelector('#qk-source')).not.toBeNull();
 
     // Tutup kembali
-    navIncomeBtn.click();
+    flushSync(() => { navIncomeBtn.click(); });
     expect(container.querySelector('.section-nav-actions .quick-pop')).toBeNull();
 
     // Kembalikan scrollY ke 0
@@ -503,8 +521,8 @@ describe('alur aplikasi', () => {
     const copyButton = [...container.querySelectorAll('.week-card button')].find((button) =>
       button.textContent?.includes('Salin ringkasan hari ini'),
     );
-    copyButton.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    await Promise.resolve();
+    flushSync(() => { copyButton.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(container.querySelector('.toast')?.textContent).toContain('Ringkasan hari ini disalin');
     expect(writeText.mock.calls[0][0]).toContain('Belum ada pengeluaran hari ini');
 
@@ -516,15 +534,15 @@ describe('alur aplikasi', () => {
     setValue('#qk-amount', '18000');
     setSelect('#qk-wallet', 'wallet-tunai');
     const form = container.querySelector('#qk-amount').closest('form');
-    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    flushSync(() => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
     expect(container.querySelector('.week-card')?.textContent).toContain('18.000');
 
     Object.defineProperty(window, 'scrollY', { value: 0, writable: true, configurable: true });
     window.dispatchEvent(new Event('scroll'));
     await new Promise((resolve) => setTimeout(resolve, 50));
 
-    copyButton.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    await Promise.resolve();
+    flushSync(() => { copyButton.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+    await new Promise((resolve) => setTimeout(resolve, 0));
     const copied = writeText.mock.calls[1][0];
     expect(copied).toContain('Pengeluaran hari ini: Rp');
     expect(copied).toContain('Makan & minum');
@@ -583,7 +601,7 @@ describe('alur aplikasi', () => {
     // nominal 0 ditunda sampai blur supaya kartu tidak hilang saat dikosongkan
     const input = setValue('#alloc-makan', '');
     expect(container.querySelector('.alloc-cards')?.textContent).toContain('Makan & minum');
-    input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    flushSync(() => { input.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); });
     expect(container.querySelector('.alloc-cards')?.textContent).not.toContain('Makan & minum');
     expect(container.textContent).toContain('Total persen alokasi 70%');
   });
@@ -603,7 +621,7 @@ describe('alur aplikasi', () => {
     expect(simpan.disabled).toBe(false);
 
     const kurangi = [...container.querySelectorAll('.alloc-edit button')].find((b) => b.textContent === 'Kurangi');
-    kurangi.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    flushSync(() => { kurangi.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
     expect(container.querySelector('.alloc-check.text-danger')?.textContent).toBe('BELUM');
     expect(simpan.disabled).toBe(true);
 
@@ -640,7 +658,7 @@ describe('alur aplikasi', () => {
     setSelect('#exp-wallet', 'wallet-tunai');
 
     const form = container.querySelector('#exp-note').closest('form');
-    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    flushSync(() => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
 
     expect(container.textContent).toContain('nasi goreng');
     expect(container.textContent).toContain('Saran Otomatis');
@@ -651,7 +669,7 @@ describe('alur aplikasi', () => {
     const addButton = [...container.querySelectorAll('button')].find((b) =>
       b.textContent?.includes('Tambah target baru'),
     );
-    addButton.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    flushSync(() => { addButton.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
 
     expect(container.textContent).toContain('Target Tabungan');
     setValue('.goal .input-money', '6000000');
@@ -666,16 +684,16 @@ describe('alur aplikasi', () => {
     setSelect('#inc-source', 'Transfer');
     setValue('#inc-amount', '50000');
     const form = container.querySelector('#inc-source').closest('form');
-    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    flushSync(() => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
 
     const incomeItem = [...container.querySelectorAll('.tx')].find((li) => li.querySelector('.tx-in'));
     expect(incomeItem.textContent).toContain('Transfer');
     const editButton = [...incomeItem.querySelectorAll('button')].find((b) => b.textContent === 'Ubah');
-    editButton.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    flushSync(() => { editButton.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
 
     setSelect('#inc-source', 'Uang Lembaran');
     setValue('#inc-amount', '75000');
-    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    flushSync(() => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
 
     const listText = container.querySelector('#inc-source').closest('section').querySelector('.tx-list').textContent;
     expect(listText).toContain('Uang Lembaran');
@@ -686,31 +704,31 @@ describe('alur aplikasi', () => {
     click('.period-option');
     setValue('#allowance', '700000');
 
-    // uang lebaran → Saku Tabungan
+    // uang lebaran â†’ Saku Tabungan
     setSelect('#inc-source', 'Uang Lembaran');
     setSelect('#inc-dest', 'pot');
     setValue('#inc-amount', '50000');
     const form = container.querySelector('#inc-source').closest('form');
-    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    flushSync(() => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
     const pot = container.querySelector('[aria-label="Tabungan akhir periode"]');
     expect(pot.textContent).toContain(formatIDR(50_000));
     const incomeList = container.querySelector('#inc-source').closest('section').querySelector('.tx-list');
     expect(incomeList.textContent).toContain('ke Saku Tabungan');
 
-    // transfer → e-wallet: total aset naik
+    // transfer â†’ e-wallet: total aset naik
     const asetBefore = container.querySelector('.aset-total').textContent;
     setSelect('#inc-source', 'Transfer');
     setSelect('#inc-dest', 'wallet:wallet-ewallet');
     setValue('#inc-amount', '30000');
-    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    flushSync(() => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
     const asetAfter = container.querySelector('.aset-total').textContent;
     expect(asetAfter).not.toBe(asetBefore);
 
-    // hapus pemasukan pertama (Saku Tabungan) → pot kembali 0, bisa diurungkan
+    // hapus pemasukan pertama (Saku Tabungan) â†’ pot kembali 0, bisa diurungkan
     const potIncome = [...container.querySelectorAll('.tx')].find((li) =>
       li.textContent?.includes('ke Saku Tabungan'),
     );
-    [...potIncome.querySelectorAll('button')].find((b) => b.textContent === 'Hapus').click();
+    flushSync(() => { [...potIncome.querySelectorAll('button')].find((b) => b.textContent === 'Hapus').click(); });
     expect(container.querySelector('[aria-label="Tabungan akhir periode"]').textContent).toContain(formatIDR(0));
     clickText('.toast button', 'Urungkan');
     expect(container.querySelector('[aria-label="Tabungan akhir periode"]').textContent).toContain(formatIDR(50_000));
@@ -723,13 +741,13 @@ describe('alur aplikasi', () => {
     setSelect('#inc-dest', 'pot');
     setValue('#inc-amount', '40000');
     const form = container.querySelector('#inc-source').closest('form');
-    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    flushSync(() => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
     expect(container.querySelector('[aria-label="Tabungan akhir periode"]').textContent).toContain(formatIDR(40_000));
 
     const item = [...container.querySelectorAll('.tx')].find((li) => li.querySelector('.tx-in'));
-    [...item.querySelectorAll('button')].find((b) => b.textContent === 'Ubah').click();
+    flushSync(() => { [...item.querySelectorAll('button')].find((b) => b.textContent === 'Ubah').click(); });
     setValue('#inc-amount', '25000');
-    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    flushSync(() => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
     expect(container.querySelector('[aria-label="Tabungan akhir periode"]').textContent).toContain(formatIDR(25_000));
   });
 
@@ -739,12 +757,12 @@ describe('alur aplikasi', () => {
     setValue('#exp-amount', '9000');
     setSelect('#exp-wallet', 'wallet-tunai');
     const form = container.querySelector('#exp-amount').closest('form');
-    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    flushSync(() => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
     expect(container.textContent).toContain('nasi goreng');
 
     const row = [...container.querySelectorAll('.tx')].find((li) => li.textContent?.includes('nasi goreng'));
     const del = row.querySelector('.btn-danger');
-    del.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    flushSync(() => { del.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
 
     const txList = container.querySelector('#exp-amount').closest('section').querySelector('.tx-list');
     expect(txList.textContent).not.toContain('nasi goreng');
@@ -762,7 +780,7 @@ describe('alur aplikasi', () => {
     const addButton = [...container.querySelectorAll('button')].find((b) =>
       b.textContent?.includes('Tambah target baru'),
     );
-    addButton.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    flushSync(() => { addButton.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
     setValue('.goal .input-money', '100000');
 
     setSelect('#exp-cat', 'tabungan');
@@ -771,7 +789,7 @@ describe('alur aplikasi', () => {
     setValue('#exp-amount', '30000');
     setSelect('#exp-wallet', 'wallet-tunai');
     const form = container.querySelector('#exp-note').closest('form');
-    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    flushSync(() => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
 
     expect(container.textContent).toContain(`${formatIDR(30_000)} / ${formatIDR(100_000)} (30%)`);
     expect(container.textContent).toContain('dari catatan kategori tabungan');
@@ -785,7 +803,7 @@ describe('alur aplikasi', () => {
     const printButton = [...container.querySelectorAll('button')].find(
       (b) => b.textContent === 'Cetak / Simpan PDF',
     );
-    printButton.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    flushSync(() => { printButton.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
     expect(print).toHaveBeenCalledTimes(1);
     print.mockRestore();
   });
@@ -817,7 +835,7 @@ describe('akun & catatan aktivitas', () => {
     setValue('#auth-user', 'tester');
     setValue('#auth-pass', 'kata123');
     const card = container.querySelector('.auth-card');
-    card.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    flushSync(() => { card.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
     for (let i = 0; i < 20 && container.querySelector('.auth-gate'); i++) {
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
@@ -834,7 +852,7 @@ describe('akun & catatan aktivitas', () => {
     setValue('#exp-amount', '12000');
     setSelect('#exp-wallet', 'wallet-tunai');
     const form = container.querySelector('#exp-amount').closest('form');
-    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    flushSync(() => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
 
     const newest = container.querySelector('.activity-item');
     expect(newest.textContent).toContain('Pengeluaran');
@@ -848,7 +866,7 @@ describe('akun & catatan aktivitas', () => {
       el.textContent?.includes('Cozy Sage'),
     );
     expect(sageOption).toBeTruthy();
-    sageOption.click();
+    flushSync(() => { sageOption.click(); });
     expect(document.documentElement.dataset.colorTheme).toBe('sage');
 
     const stateAfterSelect = loadState();
@@ -863,7 +881,7 @@ describe('akun & catatan aktivitas', () => {
     setValue('#auth-user', 'tester');
     setValue('#auth-pass', 'kata123');
     const card = container.querySelector('.auth-card');
-    card.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    flushSync(() => { card.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
     for (let i = 0; i < 20 && container.querySelector('.auth-gate'); i++) {
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
@@ -877,7 +895,7 @@ describe('akun & catatan aktivitas', () => {
       el.textContent?.includes('Nordic Minimalist'),
     );
     expect(nordicOption).toBeTruthy();
-    nordicOption.click();
+    flushSync(() => { nordicOption.click(); });
     expect(document.documentElement.dataset.colorTheme).toBe('nordic');
     expect(loadState().colorTheme).toBe('nordic');
   }, 15000);
@@ -1062,7 +1080,7 @@ describe('peringatan, tips & gaya hidup', () => {
       b.textContent?.includes('Hemat'),
     );
     expect(hematOption).toBeTruthy();
-    hematOption.click();
+    flushSync(() => { hematOption.click(); });
     click('.btn-save-lifestyle');
 
     expect(container.textContent).toContain('Gaya hidup aktif: Hemat');
@@ -1088,7 +1106,7 @@ describe('peringatan, tips & gaya hidup', () => {
     expect(select.value).toBe('seimbang');
 
     select.value = 'hemat';
-    select.dispatchEvent(new window.Event('change', { bubbles: true }));
+    flushSync(() => { select.dispatchEvent(new window.Event('change', { bubbles: true })); });
 
     const applyBtn = container.querySelector('.btn-apply-lifestyle');
     expect(applyBtn.disabled).toBe(false);
@@ -1129,7 +1147,7 @@ describe('fase 5: dana darurat, dana musiman, terbalik, bagaimana kalau', () => 
     const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
     const setNative = (input, value) => {
       setter.call(input, value);
-      input.dispatchEvent(new Event('input', { bubbles: true }));
+      flushSync(() => { input.dispatchEvent(new Event('input', { bubbles: true })); });
     };
 
     const targetLabel = [...item.querySelectorAll('label')].find((label) => label.textContent === 'Target (Rp)');
@@ -1156,7 +1174,7 @@ describe('fase 5: dana darurat, dana musiman, terbalik, bagaimana kalau', () => 
       .closest('article')
       .querySelectorAll('button');
     const deleteButton = [...hapus].find((button) => button.textContent?.includes('Hapus'));
-    deleteButton.click();
+    flushSync(() => { deleteButton.click(); });
     expect(container.querySelector('[aria-label="Nama dana musiman"]')).toBeNull();
   });
 
@@ -1278,8 +1296,8 @@ describe('fase 6: bukti catat cepat, skor kesehatan, tantangan, .ics, salin lapo
     const button = [...container.querySelectorAll('#nav-laporan button')].find((item) =>
       item.textContent?.includes('Salin ringkasan'),
     );
-    button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    await Promise.resolve();
+    flushSync(() => { button.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(container.querySelector('.toast')?.textContent).toContain('Ringkasan laporan disalin');
     expect(writeText.mock.calls[0][0]).toContain('Laporan ');
@@ -1297,11 +1315,11 @@ describe('fase 6: bukti catat cepat, skor kesehatan, tantangan, .ics, salin lapo
     const message = container.querySelector('#issue-message');
     const areaSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
     areaSetter.call(message, 'Tombol setor tidak muncul di HP.');
-    message.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync(() => { message.dispatchEvent(new Event('input', { bubbles: true })); });
 
     const button = [...form.querySelectorAll('button')].find((item) => item.textContent === 'Salin laporan');
-    button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    await Promise.resolve();
+    flushSync(() => { button.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     const text = writeText.mock.calls[0][0];
     expect(text).toContain('[Saran] Kalkulator Uang Jajan');
@@ -1322,7 +1340,7 @@ describe('fase 6: bukti catat cepat, skor kesehatan, tantangan, .ics, salin lapo
     setValue('#exp-amount', '150000');
     setSelect('#exp-wallet', 'wallet-tunai');
     const expForm = container.querySelector('#exp-note').closest('form');
-    expForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    flushSync(() => { expForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
 
     // Saldo pot berkurang: 500.000 - 150.000 = 350.000
     const pot = container.querySelector('[aria-label="Tabungan akhir periode"]');
@@ -1358,7 +1376,7 @@ describe('fase 6: bukti catat cepat, skor kesehatan, tantangan, .ics, salin lapo
     // Bayar angsuran utang via GoPay
     const debtRow = [...container.querySelectorAll('.ob-row')].find((row) => row.textContent?.includes('Kasbon'));
     const debtPayBtn = [...debtRow.querySelectorAll('button')].find((btn) => btn.textContent === 'Bayar angsuran');
-    debtPayBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    flushSync(() => { debtPayBtn.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
     setSelect('#debt-source-d-test', 'wallet:w-test');
     clickText('button', 'Konfirmasi Bayar');
 

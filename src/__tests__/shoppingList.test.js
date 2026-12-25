@@ -1,14 +1,25 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderShoppingListCard } from '../components/ShoppingListCard.js';
+import { createElement } from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import { ShoppingListCard } from '../components/react/ShoppingListCard';
 import { initialState } from '../lib/state.js';
 
 let container;
+let root;
+
+const renderCard = (props) => {
+  flushSync(() => {
+    root.render(createElement(ShoppingListCard, props));
+  });
+};
 
 const setValue = (selector, value) => {
   const input = container.querySelector(selector);
   if (!input) throw new Error(`elemen ${selector} tidak ditemukan`);
-  input.value = value;
+  const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+  setter.call(input, value);
   input.dispatchEvent(new Event('input', { bubbles: true }));
   input.dispatchEvent(new Event('change', { bubbles: true }));
   return input;
@@ -17,15 +28,19 @@ const setValue = (selector, value) => {
 const click = (selector) => {
   const element = container.querySelector(selector);
   if (!element) throw new Error(`elemen ${selector} tidak ditemukan`);
-  element.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  flushSync(() => {
+    element.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  });
 };
 
 beforeEach(() => {
   container = document.createElement('div');
   document.body.appendChild(container);
+  root = createRoot(container);
 });
 
 afterEach(() => {
+  root?.unmount();
   container.remove();
 });
 
@@ -40,18 +55,17 @@ describe('ShoppingListCard component', () => {
     });
     const notify = vi.fn();
 
-    renderShoppingListCard(container, { state, update, notify });
+    renderCard({ state, update, notify });
 
-    // Periksa header & state kosong
     expect(container.textContent).toContain('Daftar Rencana Belanja');
     expect(container.textContent).toContain('Daftar belanja masih kosong');
 
-    // Sebelum diisi, tombol disabled
     const addBtn = container.querySelector('#shopping-add-btn');
     expect(addBtn.disabled).toBe(true);
 
-    // Isi nama barang
-    setValue('#shopping-name-input', 'Beras Pandan Wangi');
+    flushSync(() => {
+      setValue('#shopping-name-input', 'Beras Pandan Wangi');
+    });
     expect(addBtn.disabled).toBe(false);
 
     click('#shopping-add-btn');
@@ -61,8 +75,7 @@ describe('ShoppingListCard component', () => {
     expect(state.shoppingList?.[0].name).toBe('Beras Pandan Wangi');
     expect(state.shoppingList?.[0].checked).toBe(false);
 
-    // Rerender dengan state baru
-    renderShoppingListCard(container, { state, update, notify });
+    renderCard({ state, update, notify });
     expect(container.textContent).toContain('Beras Pandan Wangi');
     expect(container.textContent).toContain('1 belum dibeli');
   });
@@ -82,33 +95,27 @@ describe('ShoppingListCard component', () => {
     });
     const notify = vi.fn();
 
-    renderShoppingListCard(container, { state, update, notify });
+    renderCard({ state, update, notify });
 
-    // Ceklist item-1
     const checkbox1 = container.querySelector('input[type="checkbox"]');
     expect(checkbox1.checked).toBe(false);
 
     click('input[type="checkbox"]');
     expect(state.shoppingList?.[0].checked).toBe(true);
 
-    // Rerender setelah ceklist
-    renderShoppingListCard(container, { state, update, notify });
+    renderCard({ state, update, notify });
     expect(container.textContent).toContain('1 di keranjang');
 
-    // Test tombol Catat ke Pengeluaran
     click('#shopping-checkout-button');
 
-    // Verifikasi pengeluaran baru dibuat dan item yang diceklis terhapus dari daftar belanja
     expect(state.expenses).toHaveLength(1);
     expect(state.expenses[0].amount).toBe(30000);
     expect(state.expenses[0].note).toBe('Belanja: Telur Ayam 1kg');
     expect(state.expenses[0].categoryId).toBe('makan');
 
-    // Sisa item di shoppingList adalah Sabun Cuci (yang belum diceklis)
     expect(state.shoppingList).toHaveLength(1);
     expect(state.shoppingList?.[0].name).toBe('Sabun Cuci');
 
-    // Toast notifikasi muncul
     expect(notify).toHaveBeenCalledWith(
       expect.stringContaining('Berhasil mencatat belanjaan'),
       expect.any(Object),
@@ -128,7 +135,7 @@ describe('ShoppingListCard component', () => {
     });
     const notify = vi.fn();
 
-    renderShoppingListCard(container, { state, update, notify });
+    renderCard({ state, update, notify });
 
     click('.shopping-delete-btn');
 
