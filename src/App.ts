@@ -44,7 +44,6 @@ import { renderCalendarHeatmap } from './components/CalendarHeatmap.js';
 import { renderCashflowChart } from './components/CashflowChart.js';
 import { renderChallengeCard } from './components/ChallengeCard.js';
 import { renderDataControls } from './components/DataControls.js';
-import { renderDompetPanel } from './components/DompetPanel.js';
 import { renderEndSavingsCard } from './components/EndSavingsCard.js';
 import { renderExpensesPanel } from './components/ExpensesPanel.js';
 import { renderFaqPrivacyCard } from './components/FaqPrivacyCard.js';
@@ -80,6 +79,7 @@ import {
   mountLaporanSummary,
   mountDataSummary,
   mountAdminSummary,
+  mountDompetReact,
 } from './components/react/mountReactPanels';
 import { ICON_BELL, NAV_SVG_ICONS } from './components/icons.js';
 
@@ -1039,7 +1039,9 @@ function mountAppShell(container, { user, onLogout }) {
 
     // Tabungan
     safeSlot('#slot-endsavings', (slot) => renderEndSavingsCard(slot, { state, getState: store.getState, update: store.update, notify, lang: language }));
-    safeSlot('#slot-dompet', (slot) => renderDompetPanel(slot, { state, getState: store.getState, update: store.update, lang: language }));
+    safeSlot('#slot-dompet', (slot) => {
+      reactCleanups.dompet = mountDompetReact(slot, { state, update: store.update, lang: language });
+    });
     safeSlot('#slot-savings', (slot) => renderSavingsPanel(slot, { state, derived, getState: store.getState, update: store.update, lang: language }));
     safeSlot('#slot-wishlist', (slot) => renderWishlistPanel(slot, { state, derived, getState: store.getState, update: store.update, lang: language }));
     safeSlot('#slot-seasonal', (slot) => renderSeasonalPanel(slot, { state, derived, getState: store.getState, update: store.update, notify, lang: language }));

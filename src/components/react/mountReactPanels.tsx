@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import { CatatSummaryBar, type CatatSummaryBarProps } from './CatatSummaryBar';
 import { KewajibanSummaryBar, type KewajibanSummaryBarProps } from './KewajibanSummaryBar';
@@ -7,6 +8,7 @@ import { TabunganSummaryBar, type TabunganSummaryBarProps } from './TabunganSumm
 import { LaporanSummaryBar, type LaporanSummaryBarProps } from './LaporanSummaryBar';
 import { DataSummaryBar, type DataSummaryBarProps } from './DataSummaryBar';
 import { AdminSummaryBar, type AdminSummaryBarProps } from './AdminSummaryBar';
+import { DompetPanelReact, type DompetPanelReactProps } from './DompetPanelReact';
 
 const roots = new WeakMap<HTMLElement, Root>();
 
@@ -17,7 +19,9 @@ export function mountReactElement(container: HTMLElement | null, element: ReactN
     root = createRoot(container);
     roots.set(container, root);
   }
-  root.render(element);
+  flushSync(() => {
+    root!.render(element);
+  });
   return () => {
     const active = roots.get(container);
     if (active) {
@@ -47,3 +51,6 @@ export const mountDataSummary = (el: HTMLElement | null, props: DataSummaryBarPr
 
 export const mountAdminSummary = (el: HTMLElement | null, props: AdminSummaryBarProps) =>
   mountReactElement(el, <AdminSummaryBar {...props} />);
+
+export const mountDompetReact = (el: HTMLElement | null, props: DompetPanelReactProps) =>
+  mountReactElement(el, <DompetPanelReact {...props} />);

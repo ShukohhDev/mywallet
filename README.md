@@ -29,8 +29,6 @@ Aplikasi kalkulator keuangan pribadi yang dirancang cepat, simpel, dan bekerja s
 - **Backend API**: Rust (`crates/backend-api` — Axum 0.8, Tokio, SQLx SQLite, Argon2id, JWT)
 - **Penyimpanan Klien**: LocalStorage, IndexedDB, & PWA Cache API
 
-> Catatan: Direktori `api/` adalah backend Python FastAPI lama yang masih dipertahankan sementara untuk kompatibilitas `vercel.json`.
-
 ## Menjalankan Proyek
 
 ### 1. Frontend (React + TypeScript + Vite)
