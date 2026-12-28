@@ -1665,11 +1665,13 @@ select option {
   perspective: none !important;
 }
 
-/* Stacking context elevation: only raise the container that owns the open quick modal */
+/* Stacking context elevation: raise only the container that owns the open quick modal or notif popover */
 .topbar.has-active-quick,
+.topbar.has-active-notif,
 #slot-section-nav.has-active-quick,
 #slot-section-nav.has-active-quick .section-nav,
 .topbar:has(.quick-pop),
+.topbar:has(.notif-pop),
 #slot-section-nav:has(.quick-pop),
 .section-nav:has(.quick-pop) {
   z-index: 9999 !important;
@@ -1677,7 +1679,9 @@ select option {
 
 .has-quick-open #slot-section-nav:not(.has-active-quick),
 .has-quick-open #slot-section-nav:not(.has-active-quick) .section-nav,
-.has-quick-open .topbar:not(.has-active-quick) {
+.has-quick-open .topbar:not(.has-active-quick),
+.has-notif-open #slot-section-nav,
+.has-notif-open #slot-section-nav .section-nav {
   z-index: 20 !important;
 }
 
@@ -6865,8 +6869,8 @@ select option {
 .section-nav.section-nav-notch {
   position: relative;
   border-radius: 20px;
-  padding: 8px 12px;
-  margin-top: 14px;
+  padding: 16px 14px 8px;
+  margin-top: 26px;
   overflow: visible !important;
   border: 1px solid var(--border-2);
   background: var(--surface);
@@ -6879,6 +6883,7 @@ select option {
   overflow-y: visible;
   padding-top: 2px;
   padding-bottom: 2px;
+  align-items: center;
 }
 
 .section-nav.section-nav-notch .nav-chip {
@@ -6888,6 +6893,8 @@ select option {
   border-color: transparent;
   box-shadow: none;
   border-radius: 14px;
+  min-height: 36px;
+  padding: 6px 12px;
   transition: color 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -6902,11 +6909,21 @@ select option {
   color: var(--accent) !important;
   box-shadow: none !important;
   font-weight: 700;
+  justify-content: center;
+  padding-top: 12px;
+  padding-bottom: 4px;
 }
 
 .section-nav.section-nav-notch .nav-chip-on .nav-chip-icon {
+  position: absolute;
   opacity: 0;
-  transform: translateY(-8px) scale(0.7);
+  pointer-events: none;
+  transform: translateY(-10px) scale(0.7);
+}
+
+.section-nav.section-nav-notch .nav-chip-on .nav-chip-label {
+  display: inline-block;
+  transform: translateY(3px);
 }
 
 .section-nav.section-nav-notch .nav-chip-icon {
@@ -6928,10 +6945,10 @@ select option {
 .nav-notch-cutout {
   position: absolute;
   top: 0;
-  left: -26px;
-  width: 52px;
-  height: 24px;
-  border-radius: 0 0 26px 26px;
+  left: -24px;
+  width: 48px;
+  height: 22px;
+  border-radius: 0 0 24px 24px;
   background: var(--bg);
   border: 1px solid var(--border-2);
   border-top: none;
@@ -6940,10 +6957,10 @@ select option {
 
 .nav-notch-disc {
   position: absolute;
-  top: -17px;
-  left: -18px;
-  width: 36px;
-  height: 36px;
+  top: -19px;
+  left: -17px;
+  width: 34px;
+  height: 34px;
   border-radius: 999px;
   border: 2px solid var(--accent);
   color: var(--accent);

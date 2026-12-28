@@ -456,8 +456,8 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
   );
 
   return (
-    <div className={`app${quick ? ' has-quick-open' : ''}`}>
-      <header className={`topbar${quick && !isScrolled ? ' has-active-quick' : ''}`}>
+    <div className={`app${quick ? ' has-quick-open' : ''}${notifOpen ? ' has-notif-open' : ''}`}>
+      <header className={`topbar${quick && !isScrolled ? ' has-active-quick' : ''}${notifOpen ? ' has-active-notif' : ''}`}>
         <div className="topbar-row-primary">
           <div className="topbar-brand-wrap">
             <h1 className="brand">

@@ -96,7 +96,7 @@ export function BerandaView({
           <button type="button" className="btn btn-sm btn-quick-expense" onClick={onQuickExpense}>
             {isEn ? '+ Expense' : '+ Pengeluaran'}
           </button>
-          <button type="button" className="btn btn-sm btn-primary btn-quick-income" onClick={onQuickIncome}>
+          <button type="button" className="btn btn-sm btn-quick-income" onClick={onQuickIncome}>
             {isEn ? '+ Income' : '+ Pemasukan'}
           </button>
           <button type="button" className="btn btn-sm btn-ghost" onClick={onChangePeriod}>
