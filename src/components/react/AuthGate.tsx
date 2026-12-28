@@ -29,7 +29,8 @@ export function AuthGate({ onAuthed }: { onAuthed: (username: string) => void })
   // Catch-the-button playful state (mouse-only; keyboard & touch never blocked)
   const dockRef = useRef<HTMLDivElement | null>(null);
   const btnRef = useRef<HTMLButtonElement | null>(null);
-  const [offset, setOffset] = useState<{ x: number; y: number; rot: number }>({ x: 0, y: 0, rot: 0 });
+  const lastDodgeRef = useRef(0);
+  const [offsetX, setOffsetX] = useState(0);
   const [dodgedCount, setDodgedCount] = useState(0);
 
   const isEn = lang === 'en';
@@ -47,7 +48,7 @@ export function AuthGate({ onAuthed }: { onAuthed: (username: string) => void })
 
   useEffect(() => {
     if (formReady) {
-      setOffset({ x: 0, y: 0, rot: 0 });
+      setOffsetX(0);
       setDodgedCount(0);
     }
   }, [formReady]);
@@ -59,40 +60,29 @@ export function AuthGate({ onAuthed }: { onAuthed: (username: string) => void })
   function handleDockPointerMove(e: React.PointerEvent<HTMLDivElement>) {
     if (formReady || busy || authedSuccess) return;
     if (e.pointerType !== 'mouse' || prefersReducedMotion()) return;
+    const now = Date.now();
+    if (now - lastDodgeRef.current < 380) return;
     const dock = dockRef.current;
     const btn = btnRef.current;
     if (!dock || !btn) return;
 
     const dockRect = dock.getBoundingClientRect();
-    const btnW = btn.offsetWidth || 120;
-    const btnH = btn.offsetHeight || 42;
+    const btnW = btn.offsetWidth || 140;
     const maxX = Math.max(0, (dockRect.width - btnW) / 2 - 18);
-    const maxY = Math.max(0, (dockRect.height - btnH) / 2 - 12);
-    if (maxX <= 6) return;
+    if (maxX <= 12) return;
 
-    const centerX = dockRect.left + dockRect.width / 2 + offset.x;
-    const centerY = dockRect.top + dockRect.height / 2 + offset.y;
+    const centerX = dockRect.left + dockRect.width / 2 + offsetX;
     const dx = centerX - e.clientX;
-    const dy = centerY - e.clientY;
-    const dist = Math.hypot(dx, dy);
-    const triggerRadius = Math.max(btnW * 0.65, 86);
-    if (dist > triggerRadius) return;
+    if (Math.abs(dx) > btnW * 0.72) return;
 
-    const normX = dist > 1 ? dx / dist : (Math.random() > 0.5 ? 1 : -1);
-    const normY = dist > 1 ? dy / dist : 0;
-    let nextX = offset.x + normX * 92;
-    let nextY = offset.y + normY * 22;
-
-    if (Math.abs(nextX) > maxX) nextX = offset.x >= 0 ? -maxX * 0.85 : maxX * 0.85;
-    nextY = Math.max(-maxY, Math.min(maxY, nextY));
-    const rot = Math.max(-7, Math.min(7, (nextX / maxX) * 6));
-
-    setOffset({ x: Math.round(nextX), y: Math.round(nextY), rot: Number(rot.toFixed(1)) });
+    const nextX = offsetX >= 0 ? -maxX : maxX;
+    lastDodgeRef.current = now;
+    setOffsetX(Math.round(nextX));
     setDodgedCount((c) => c + 1);
   }
 
   function handleDockPointerLeave() {
-    if (formReady) setOffset({ x: 0, y: 0, rot: 0 });
+    if (formReady) setOffsetX(0);
   }
 
   function finishAuth(u: string) {
@@ -262,7 +252,6 @@ export function AuthGate({ onAuthed }: { onAuthed: (username: string) => void })
                   value={username}
                   autoComplete="username"
                   maxLength={24}
-                  placeholder={isEn ? 'e.g. yourname' : 'mis. namakamu'}
                   onChange={(e) => setUsername(e.target.value)}
                 />
                 {userValid && (
@@ -282,7 +271,6 @@ export function AuthGate({ onAuthed }: { onAuthed: (username: string) => void })
                   type={showPass ? 'text' : 'password'}
                   value={password}
                   autoComplete={mode === 'daftar' ? 'new-password' : 'current-password'}
-                  placeholder={mode === 'daftar' ? (isEn ? 'Min. 4 characters' : 'Min. 4 karakter') : '••••••••'}
                   onChange={(e) => setPassword(e.target.value)}
                 />
                 {passValid && (
@@ -324,10 +312,7 @@ export function AuthGate({ onAuthed }: { onAuthed: (username: string) => void })
                 type="submit"
                 disabled={busy}
                 style={{
-                  transform:
-                    offset.x === 0 && offset.y === 0 && offset.rot === 0
-                      ? 'none'
-                      : `translate(${offset.x}px, ${offset.y}px) rotate(${offset.rot}deg)`,
+                  transform: offsetX === 0 ? undefined : `translateX(${offsetX}px)`,
                 }}
               >
                 {busy
