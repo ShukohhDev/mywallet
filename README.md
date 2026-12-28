@@ -1,6 +1,6 @@
 <div align="center">
   <img src="public/logo.png" alt="Logo Kalkulator Uang Jajan" width="120" />
-  <h1>Kalkulator Uang Jajan</h1>
+  <h1>My Wallet</h1>
   <p>Aplikasi web manajemen uang saku dan pencatatan keuangan pribadi harian, mingguan, serta bulanan.</p>
   <p>
     <a href="https://kalkulator-duit.shukohdev.web.id/"><strong>Website Resmi: kalkulator-duit.shukohdev.web.id</strong></a>
