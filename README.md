@@ -1,15 +1,15 @@
 <div align="center">
-  <img src="public/logo.png" alt="Logo Kalkulator Uang Jajan" width="120" />
+  <img src="public/logo.png" alt="Logo My Wallet" width="120" />
   <h1>My Wallet</h1>
   <p>Aplikasi web manajemen uang saku dan pencatatan keuangan pribadi harian, mingguan, serta bulanan.</p>
   <p>
-    <a href="https://kalkulator-duit.shukohdev.web.id/"><strong>Website Resmi: kalkulator-duit.shukohdev.web.id</strong></a>
+    <a href="https://mywallet.shukohdev.web.id/"><strong>Website Resmi: mywallet.shukohdev.web.id</strong></a>
   </p>
 </div>
 
-Aplikasi kalkulator keuangan pribadi yang dirancang cepat, simpel, dan bekerja secara offline (PWA). Membantu membagi anggaran uang saku, memantau pengeluaran, mencatat tagihan rutin, serta memonitor target tabungan.
+Aplikasi manajemen keuangan pribadi yang dirancang cepat, simpel, dan bekerja secara offline (PWA). Membantu membagi anggaran uang saku, memantau pengeluaran, mencatat tagihan rutin, serta memonitor target tabungan.
 
-- **Link Website**: [https://kalkulator-duit.shukohdev.web.id/](https://kalkulator-duit.shukohdev.web.id/)
+- **Link Website**: [https://mywallet.shukohdev.web.id/](https://mywallet.shukohdev.web.id/)
 
 ## Fitur Utama
 
@@ -24,43 +24,10 @@ Aplikasi kalkulator keuangan pribadi yang dirancang cepat, simpel, dan bekerja s
 
 ## Teknologi
 
-- **Frontend**: React 19, TypeScript, Vite 8, Chart.js, CSS3 (sebagian panel komponen lama sedang dalam transisi bertahap ke `.tsx`)
+- **Frontend**: React 19, TypeScript, Vite 8, Chart.js, CSS3
 - **Shared Core / WASM**: Rust (`crates/finance-core` + `wasm-bindgen`)
 - **Backend API**: Rust (`crates/backend-api` — Axum 0.8, Tokio, SQLx SQLite, Argon2id, JWT)
 - **Penyimpanan Klien**: LocalStorage, IndexedDB, & PWA Cache API
-
-## Menjalankan Proyek
-
-### 1. Frontend (React + TypeScript + Vite)
-
-```bash
-npm install
-npm run dev
-```
-
-### 2. Build Modul Rust WASM
-
-```bash
-npm run wasm:build
-```
-
-### 3. Backend API Rust (Axum)
-
-Salin `crates/backend-api/.env.example` menjadi `crates/backend-api/.env` lalu isi `JWT_SECRET` acak minimal 32 karakter:
-
-```bash
-cargo run -p backend-api
-```
-
-### 4. Verifikasi & Pengujian
-
-```bash
-npm run typecheck    # tsc --noEmit
-npm run lint         # oxlint
-npm test             # Vitest (35 file)
-npm run build        # Vite production bundle + WASM
-cargo test --workspace
-```
 
 ## Privasi Data
 
