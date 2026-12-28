@@ -184,7 +184,7 @@ export function AuthGate({ onAuthed }: { onAuthed: (username: string) => void })
 
         <div className="auth-logo-wrap">
           <img
-            src="/icon-192.png?v=20261228"
+            src="/icon-192.png?v=20261229"
             alt="Logo My Wallet"
             className="auth-logo-img"
             width={64}

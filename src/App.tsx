@@ -461,7 +461,7 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
         <div className="topbar-row-primary">
           <div className="topbar-brand-wrap">
             <h1 className="brand">
-              <img src="/favicon.png?v=20261228" alt="Logo My Wallet" className="brand-logo-img" width={28} height={28} />
+              <img src="/favicon.png?v=20261229" alt="Logo My Wallet" className="brand-logo-img" width={28} height={28} />
               <span>{translate('topbar.brand', language)}</span>
             </h1>
           </div>
