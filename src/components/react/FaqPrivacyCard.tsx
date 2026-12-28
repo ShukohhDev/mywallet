@@ -12,8 +12,8 @@ const FAQS = [
   {
     qId: 'Apakah aplikasi bisa dipakai saat offline tanpa internet?',
     qEn: 'Can the app be used offline without internet?',
-    aId: 'Bisa banget! Kalkulator Uang Jajan dirancang sebagai Progressive Web App (PWA) lokal-first. Semua catatan transaksi dan bukti foto tersimpan aman di browsermu dan tetap berfungsi lancar walau lagi gak ada sinyal.',
-    aEn: 'Absolutely! Kalkulator Uang Jajan is built as a local-first Progressive Web App (PWA). All transaction logs and photos are saved securely on your device and work seamlessly even offline.',
+    aId: 'Bisa banget! My Wallet dirancang sebagai Progressive Web App (PWA) lokal-first. Semua catatan transaksi dan bukti foto tersimpan aman di browsermu dan tetap berfungsi lancar walau lagi gak ada sinyal.',
+    aEn: 'Absolutely! My Wallet is built as a local-first Progressive Web App (PWA). All transaction logs and photos are saved securely on your device and work seamlessly even offline.',
   },
   {
     qId: 'Gimana cara kerja bunga majemuk tabungan?',
@@ -24,8 +24,8 @@ const FAQS = [
   {
     qId: 'Ada biaya atau iklan tersembunyi gak?',
     qEn: 'Are there hidden fees or ads?',
-    aId: 'Gak ada sama sekali! Kalkulator Uang Jajan 100% gratis, bebas iklan, dan gak ada biaya tersembunyi apa pun.',
-    aEn: 'None at all! Kalkulator Uang Jajan is 100% free, ad-free, and has no hidden fees.',
+    aId: 'Gak ada sama sekali! My Wallet 100% gratis, bebas iklan, dan gak ada biaya tersembunyi apa pun.',
+    aEn: 'None at all! My Wallet is 100% free, ad-free, and has no hidden fees.',
   },
   {
     qId: 'Gimana cara mindahin data ke HP atau laptop lain?',

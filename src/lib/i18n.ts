@@ -12,7 +12,7 @@ export const TRANSLATIONS = {
         'nav.data': 'Data',
         'nav.admin': 'Admin',
         // Topbar & Header
-        'topbar.brand': 'Kalkulator Uang Jajan',
+        'topbar.brand': 'My Wallet',
         'topbar.expense': '+ Pengeluaran',
         'topbar.income': '+ Pemasukan',
         'topbar.periodPrefix': 'Periode: ',
@@ -421,7 +421,7 @@ export const TRANSLATIONS = {
         'nav.data': 'Data',
         'nav.admin': 'Admin',
         // Topbar & Header
-        'topbar.brand': 'Pocket Money Calculator',
+        'topbar.brand': 'My Wallet',
         'topbar.expense': '+ Expense',
         'topbar.income': '+ Income',
         'topbar.periodPrefix': 'Period: ',

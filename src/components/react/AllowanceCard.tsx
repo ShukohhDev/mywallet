@@ -6,7 +6,7 @@ import { formatIDR } from '../../lib/money';
 import { bonusAmounts, splitTotal } from '../../lib/bonus';
 import { latePlan } from '../../lib/lateperiod';
 import { LIFESTYLES, applyLifestyle, findLifestyle } from '../../lib/lifestyles';
-import { roundAllocationCategories, roundTo500 } from '../../lib/allocation';
+import { isPocketCategory, roundAllocationCategories, roundTo500, totalManualAllocated } from '../../lib/allocation';
 import { translate } from '../../lib/i18n';
 import { MoneyInput } from './ui/MoneyInput';
 import { ProgressBar } from './ui/ProgressBar';
@@ -39,6 +39,10 @@ export function AllowanceCard({
 }: AllowanceCardProps) {
   const isEn = lang === 'en';
   const mode = state.mode;
+  const isManual = state.allocationMode === 'manual';
+  const manualMap = state.manualAllocations ?? {};
+  const manualTotal = isManual ? totalManualAllocated(state) : 0;
+  const manualRemaining = state.allowance - manualTotal;
 
   const [editing, setEditing] = useState(false);
   const [zeroPending, setZeroPending] = useState<string | null>(null);
@@ -61,6 +65,42 @@ export function AllowanceCard({
   const totalRatio = state.categories.reduce((sum, category) => sum + Math.max(0, category.ratio), 0);
   const pctUsed = budget > 0 ? Math.min(100, Math.round((derived.spentInPeriod / budget) * 100)) : 0;
 
+  function switchAllocationMode(nextMode: 'auto' | 'manual') {
+    if (nextMode === (state.allocationMode ?? 'auto')) return;
+    if (nextMode === 'manual') {
+      update((s) => {
+        const snapshot: Record<string, number> = {};
+        if (s.allowance > 0) {
+          for (const cat of s.categories) {
+            if (!isPocketCategory(cat)) continue;
+            snapshot[cat.id] = cat.ratio > 0 ? roundTo500(s.allowance * cat.ratio) : 0;
+          }
+        }
+        return {
+          ...s,
+          allocationMode: 'manual',
+          manualAllocations: snapshot,
+        };
+      });
+      notify?.(
+        isEn
+          ? 'Switched to Manual mode. Current pocket amounts are kept and will reset to Rp 0 next period.'
+          : 'Pindah ke Mode Manual. Angka Kartu Saku saat ini dipertahankan dan akan di-reset ke Rp 0 saat ganti periode.',
+      );
+      return;
+    }
+    update((s) => ({
+      ...s,
+      allocationMode: 'auto',
+      categories: s.allowance > 0 ? roundAllocationCategories(s.categories, s.allowance) : s.categories,
+    }));
+    notify?.(
+      isEn
+        ? 'Switched to Auto mode. Pockets follow your profile ratio automatically.'
+        : 'Pindah ke Mode Otomatis. Kartu Saku dibagi otomatis sesuai rasio profil.',
+    );
+  }
+
   return (
     <section className="card allowance-card">
       <header className="card-head">
@@ -70,7 +110,31 @@ export function AllowanceCard({
             {translate('allowance.tagline', lang)}
           </p>
         </div>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <div
+            className="alloc-mode-toggle"
+            role="group"
+            aria-label={isEn ? 'Allocation fill mode' : 'Mode pengisian alokasi'}
+          >
+            <button
+              type="button"
+              className={`btn btn-sm alloc-mode-btn${!isManual ? ' btn-primary alloc-mode-active' : ' btn-ghost'}`}
+              id="btn-alloc-mode-auto"
+              aria-pressed={!isManual}
+              onClick={() => switchAllocationMode('auto')}
+            >
+              {isEn ? 'Auto' : 'Otomatis'}
+            </button>
+            <button
+              type="button"
+              className={`btn btn-sm alloc-mode-btn${isManual ? ' btn-primary alloc-mode-active' : ' btn-ghost'}`}
+              id="btn-alloc-mode-manual"
+              aria-pressed={isManual}
+              onClick={() => switchAllocationMode('manual')}
+            >
+              {isEn ? 'Manual' : 'Manual'}
+            </button>
+          </div>
           <button
             type="button"
             className="btn btn-ghost btn-sm btn-open-lifestyle"
@@ -94,6 +158,21 @@ export function AllowanceCard({
         </div>
       </header>
 
+      {isManual && (
+        <div
+          className={`alloc-manual-banner${state.allowance <= 0 ? ' is-needs-budget' : ''}`}
+          role="status"
+        >
+          {state.allowance <= 0
+            ? isEn
+              ? 'Manual mode is active. Enter your budget for this period first, then fill each Pocket Card one by one.'
+              : 'Mode Manual aktif. Isi jatah periode ini dulu, lalu atur nominal tiap Kartu Saku satu per satu.'
+            : isEn
+            ? 'Manual mode: pocket amounts do not auto-fill. When the period changes, your budget and pockets reset to Rp 0.'
+            : 'Mode Manual: Kartu Saku tidak terisi otomatis. Saat periode berganti, jatah dan Kartu Saku akan di-reset ke Rp 0.'}
+        </div>
+      )}
+
       <div className="field">
         <label htmlFor="allowance">
           {mode
@@ -110,7 +189,10 @@ export function AllowanceCard({
             update((s) => ({
               ...s,
               allowance: val,
-              categories: val > 0 ? roundAllocationCategories(s.categories, val) : s.categories,
+              categories:
+                s.allocationMode !== 'manual' && val > 0
+                  ? roundAllocationCategories(s.categories, val)
+                  : s.categories,
             }));
           }}
         />
@@ -419,63 +501,126 @@ export function AllowanceCard({
           <h3 className="section-title" style={{ marginTop: 16 }}>
             {translate('allowance.allocResult', lang)}
           </h3>
-          <div className="wallet-grid alloc-cards">
-            {state.categories
-              .filter((cat) => cat.ratio > 0 || cat.id === zeroPending)
-              .map((cat) => (
-                <article
-                  key={cat.id}
-                  className="wallet"
-                  style={{ '--wallet-color': cat.color } as CSSProperties}
-                >
-                  <header>
-                    <span className="wallet-dot" />
-                    <h3>{cat.name}</h3>
-                  </header>
-                  <MoneyInput
-                    id={`alloc-${cat.id}`}
-                    className="alloc-val-input"
-                    style={{ width: '100%' }}
-                    value={cat.id === zeroPending ? 0 : roundTo500(state.allowance * cat.ratio)}
-                    onValueChange={(val) => {
-                      if (state.allowance <= 0) return;
-                      if (val <= 0) {
-                        setZeroPending(cat.id);
-                        return;
-                      }
-                      setZeroPending(null);
-                      const ratio = val / state.allowance;
-                      update((prev) => ({
-                        ...prev,
-                        categories: prev.categories.map((c) => (c.id === cat.id ? { ...c, ratio } : c)),
-                      }));
-                    }}
-                    onBlur={() => {
-                      if (zeroPending === cat.id) {
-                        setZeroPending(null);
-                        update((prev) => ({
-                          ...prev,
-                          categories: prev.categories.map((c) => (c.id === cat.id ? { ...c, ratio: 0 } : c)),
-                        }));
-                      }
-                    }}
-                  />
-                  <p className="muted small">
-                    {pctText(cat.ratio)} {translate('allowance.fromPocket', lang)}
-                  </p>
-                </article>
-              ))}
-          </div>
-          <p className="muted small">
-            {isEn ? 'Total allocation' : 'Total alokasi'} = {formatIDR(state.allowance)} (
-            {Math.round(totalRatio * 100)}% {isEn ? 'of pocket money' : 'dari uang jajan'}).
-          </p>
-          {Math.abs(totalRatio - 1) > 0.0005 && (
-            <p className="bonus-warn">
-              {isEn
-                ? `Total allocation percent ${pctText(totalRatio)}, should be 100%.`
-                : `Total persen alokasi ${pctText(totalRatio)}, seharusnya 100%.`}
-            </p>
+          {isManual ? (
+            <>
+              <div className="wallet-grid alloc-cards">
+                {state.categories
+                  .filter((cat) => isPocketCategory(cat))
+                  .map((cat) => {
+                    const manualVal = Math.max(0, Math.round(manualMap[cat.id] ?? 0));
+                    const sharePct = state.allowance > 0 ? manualVal / state.allowance : 0;
+                    return (
+                      <article
+                        key={cat.id}
+                        className="wallet"
+                        style={{ '--wallet-color': cat.color } as CSSProperties}
+                      >
+                        <header>
+                          <span className="wallet-dot" />
+                          <h3>{cat.name}</h3>
+                        </header>
+                        <MoneyInput
+                          id={`alloc-${cat.id}`}
+                          className="alloc-val-input"
+                          style={{ width: '100%' }}
+                          value={manualVal}
+                          onValueChange={(val) => {
+                            const nextVal = Math.max(0, Math.round(val));
+                            update((prev) => ({
+                              ...prev,
+                              manualAllocations: {
+                                ...(prev.manualAllocations ?? {}),
+                                [cat.id]: nextVal,
+                              },
+                            }));
+                          }}
+                        />
+                        <p className="muted small">
+                          {pctText(sharePct)} {translate('allowance.fromPocket', lang)}
+                        </p>
+                      </article>
+                    );
+                  })}
+              </div>
+              <p className="muted small alloc-manual-summary">
+                {isEn
+                  ? `Allocated ${formatIDR(manualTotal)} of ${formatIDR(state.allowance)}`
+                  : `Teralokasi ${formatIDR(manualTotal)} dari ${formatIDR(state.allowance)}`}
+                {manualRemaining >= 0
+                  ? isEn
+                    ? ` · ${formatIDR(manualRemaining)} left to assign.`
+                    : ` · Sisa belum dibagi ${formatIDR(manualRemaining)}.`
+                  : ''}
+              </p>
+              {manualRemaining < 0 && (
+                <p className="bonus-warn">
+                  {isEn
+                    ? `Pocket allocations exceed your budget by ${formatIDR(Math.abs(manualRemaining))}.`
+                    : `Total Kartu Saku melebihi jatah periode sebesar ${formatIDR(Math.abs(manualRemaining))}.`}
+                </p>
+              )}
+            </>
+          ) : (
+            <>
+              <div className="wallet-grid alloc-cards">
+                {state.categories
+                  .filter((cat) => cat.ratio > 0 || cat.id === zeroPending)
+                  .map((cat) => (
+                    <article
+                      key={cat.id}
+                      className="wallet"
+                      style={{ '--wallet-color': cat.color } as CSSProperties}
+                    >
+                      <header>
+                        <span className="wallet-dot" />
+                        <h3>{cat.name}</h3>
+                      </header>
+                      <MoneyInput
+                        id={`alloc-${cat.id}`}
+                        className="alloc-val-input"
+                        style={{ width: '100%' }}
+                        value={cat.id === zeroPending ? 0 : roundTo500(state.allowance * cat.ratio)}
+                        onValueChange={(val) => {
+                          if (state.allowance <= 0) return;
+                          if (val <= 0) {
+                            setZeroPending(cat.id);
+                            return;
+                          }
+                          setZeroPending(null);
+                          const ratio = val / state.allowance;
+                          update((prev) => ({
+                            ...prev,
+                            categories: prev.categories.map((c) => (c.id === cat.id ? { ...c, ratio } : c)),
+                          }));
+                        }}
+                        onBlur={() => {
+                          if (zeroPending === cat.id) {
+                            setZeroPending(null);
+                            update((prev) => ({
+                              ...prev,
+                              categories: prev.categories.map((c) => (c.id === cat.id ? { ...c, ratio: 0 } : c)),
+                            }));
+                          }
+                        }}
+                      />
+                      <p className="muted small">
+                        {pctText(cat.ratio)} {translate('allowance.fromPocket', lang)}
+                      </p>
+                    </article>
+                  ))}
+              </div>
+              <p className="muted small">
+                {isEn ? 'Total allocation' : 'Total alokasi'} = {formatIDR(state.allowance)} (
+                {Math.round(totalRatio * 100)}% {isEn ? 'of pocket money' : 'dari uang jajan'}).
+              </p>
+              {Math.abs(totalRatio - 1) > 0.0005 && (
+                <p className="bonus-warn">
+                  {isEn
+                    ? `Total allocation percent ${pctText(totalRatio)}, should be 100%.`
+                    : `Total persen alokasi ${pctText(totalRatio)}, seharusnya 100%.`}
+                </p>
+              )}
+            </>
           )}
 
           {!editing && (

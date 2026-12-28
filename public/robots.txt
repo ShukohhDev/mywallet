@@ -3,4 +3,4 @@ User-agent: *
 Allow: /
 
 # Sitemap
-Sitemap: https://kalkulator-duit.shukohdev.web.id/sitemap.xml
+Sitemap: https://mywallet.shukohdev.web.id/sitemap.xml

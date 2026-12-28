@@ -63,7 +63,7 @@ export function PeriodPicker({
       <div className="overlay-card">
         <h1 className="overlay-title">
           {onboard
-            ? 'Kalkulator Uang Jajan'
+            ? 'My Wallet'
             : isEn ? 'Change allowance period' : 'Ganti periode uang jajan'}
         </h1>
         <p className="overlay-sub">

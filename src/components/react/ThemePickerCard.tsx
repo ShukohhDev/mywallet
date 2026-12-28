@@ -8,6 +8,27 @@ const COLOR_OPTIONS: Array<{
   color: string;
 }> = [
   {
+    id: 'mywallet',
+    name: 'My Wallet Signature',
+    descId: 'Hijau hutan, aksen lime segar, dan titik koin emas sesuai logo baru.',
+    descEn: 'Forest green, fresh lime accents, and coin gold matching the new logo.',
+    color: '#0E6B42',
+  },
+  {
+    id: 'amber',
+    name: 'Coin Amber',
+    descId: 'Nuansa emas hangat yang terinspirasi koin di tengah logo.',
+    descEn: 'Warm golden amber inspired by the coin emblem in the logo.',
+    color: '#B45309',
+  },
+  {
+    id: 'sapphire',
+    name: 'Ocean Sapphire',
+    descId: 'Biru modern bersih bergaya bank digital.',
+    descEn: 'Clean modern digital banking blue.',
+    color: '#1D4ED8',
+  },
+  {
     id: 'emerald',
     name: 'Emerald Fintech',
     descId: 'Nuansa hijau toska segar dan profesional.',

@@ -247,9 +247,9 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
 
   useEffect(() => {
     document.documentElement.dataset.theme = snapshot.state.theme;
-    document.documentElement.dataset.colorTheme = snapshot.state.colorTheme ?? 'emerald';
+    document.documentElement.dataset.colorTheme = snapshot.state.colorTheme ?? 'mywallet';
     setDeviceTheme(snapshot.state.theme);
-    setDeviceColorTheme(snapshot.state.colorTheme ?? 'emerald');
+    setDeviceColorTheme(snapshot.state.colorTheme ?? 'mywallet');
   }, [snapshot.state.colorTheme, snapshot.state.theme]);
 
   useEffect(() => {
@@ -457,11 +457,11 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
 
   return (
     <div className={`app${quick ? ' has-quick-open' : ''}`}>
-      <header className="topbar">
+      <header className={`topbar${quick && !isScrolled ? ' has-active-quick' : ''}`}>
         <div className="topbar-row-primary">
           <div className="topbar-brand-wrap">
             <h1 className="brand">
-              <img src="/favicon.png" alt="Logo" className="brand-logo-img" width={28} height={28} />
+              <img src="/favicon.png?v=20261228" alt="Logo My Wallet" className="brand-logo-img" width={28} height={28} />
               <span>{translate('topbar.brand', language)}</span>
             </h1>
           </div>
@@ -609,7 +609,7 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
         </div>
       </header>
 
-      <div id="slot-section-nav">
+      <div id="slot-section-nav" className={quick && isScrolled ? 'has-active-quick' : undefined}>
         <SectionNav
           items={navItems}
           openId={openPanel ?? 'nav-beranda'}
@@ -654,7 +654,7 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
               />
             </div>
             <div id="slot-wallet-cards">
-              <WalletCards state={state} derived={derived} lang={language} />
+              <WalletCards state={state} derived={derived} update={update} lang={language} />
             </div>
           </div>
           <aside className="beranda-col-side">

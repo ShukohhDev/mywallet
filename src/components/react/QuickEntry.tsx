@@ -12,6 +12,7 @@ import { formatIDR, todayISO } from '../../lib/money';
 import { uid } from '../../lib/id';
 import { deleteReceipt, saveReceipt } from '../../lib/receipts';
 import { applyDestination, parseDestination } from '../../lib/destination';
+import { isPocketCategory } from '../../lib/allocation';
 import { translate } from '../../lib/i18n';
 import { MoneyInput } from './ui/MoneyInput';
 
@@ -34,7 +35,10 @@ export interface QuickEntryProps {
 
 export function QuickEntry({ mode = 'expense', state, update, notify, onClose, lang = 'id' }: QuickEntryProps) {
   const isEn = lang === 'en';
-  const allocatedCategories = state.categories.filter((c) => c.ratio > 0 && !c.off);
+  const allocatedCategories =
+    state.allocationMode === 'manual'
+      ? state.categories.filter((c) => isPocketCategory(c))
+      : state.categories.filter((c) => c.ratio > 0 && !c.off);
 
   const [date, setDate] = useState(todayISO());
   const [categoryId, setCategoryId] = useState(allocatedCategories[0]?.id ?? state.categories[0]?.id ?? 'makan');

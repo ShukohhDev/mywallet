@@ -99,7 +99,7 @@ export function WeekCard({
             ...week.today.byCategory.map((item) => `- ${item.name}: ${formatIDR(item.amount)}`),
           ]
         : [isEn ? 'No expenses recorded today' : 'Belum ada pengeluaran hari ini'];
-    const titleApp = isEn ? 'Pocket Money Calculator' : 'Kalkulator Uang Jajan';
+    const titleApp = 'My Wallet';
     const text = [`${titleApp} · ${week.today.label}`, ...body].join('\n');
     try {
       await navigator.clipboard.writeText(text);

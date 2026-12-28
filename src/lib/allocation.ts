@@ -1,5 +1,6 @@
-import type { Category, PeriodMode } from '../types/finance';
+import type { AppState, Category, PeriodMode } from '../types/finance';
 import { addDays, roundTo500, toISO } from './money';
+import { CICILAN_CATEGORY, TAGIHAN_CATEGORY } from './state';
 import { getFinanceCore } from './wasmCore';
 
 export { roundTo500 };
@@ -75,6 +76,31 @@ export function allocationFor(allowance: number, categoryId: string, categories:
   if (!category) return 0;
   if (allowance > 0) return getFinanceCore().allocationAmount(allowance, category.ratio);
   return allowance * category.ratio;
+}
+
+export function isPocketCategory(category: Pick<Category, 'id' | 'off'>): boolean {
+  return !category.off && category.id !== CICILAN_CATEGORY && category.id !== TAGIHAN_CATEGORY;
+}
+
+export function categoryAllocatedAmount(
+  state: Pick<AppState, 'allocationMode' | 'manualAllocations' | 'allowance' | 'categories'>,
+  categoryId: string,
+): number {
+  const category = state.categories.find((item) => item.id === categoryId);
+  if (!category || category.off) return 0;
+  if (state.allocationMode === 'manual') {
+    return Math.max(0, Math.round(state.manualAllocations?.[categoryId] ?? 0));
+  }
+  return allocationFor(state.allowance, categoryId, state.categories);
+}
+
+export function totalManualAllocated(
+  state: Pick<AppState, 'categories' | 'manualAllocations'>,
+): number {
+  return state.categories.reduce((sum, category) => {
+    if (!isPocketCategory(category)) return sum;
+    return sum + Math.max(0, Math.round(state.manualAllocations?.[category.id] ?? 0));
+  }, 0);
 }
 
 function startOfWeek(date: Date): Date {

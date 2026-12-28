@@ -30,7 +30,7 @@ export function ReportCard({
 
   async function copySummary() {
     const lines = [
-      `${isEn ? 'Report' : 'Laporan'} ${monthLabel(month)} · Kalkulator Uang Jajan`,
+      `${isEn ? 'Report' : 'Laporan'} ${monthLabel(month)} · My Wallet`,
       `${isEn ? 'Allowance' : 'Uang jajan'}: ${formatIDR(report.allowance)}`,
       `${isEn ? 'Other income' : 'Pemasukan lain'}: ${formatIDR(report.manualIncome)}`,
       `${isEn ? 'Expenses' : 'Pengeluaran'}: ${formatIDR(report.expense)} (${report.noteCount} ${isEn ? 'records' : 'catatan'})`,
@@ -171,8 +171,8 @@ export function ReportCard({
 
       <p className="muted small report-footer">
         {isEn
-          ? 'Printed from Kalkulator Uang Jajan · data saved locally in browser · 8% annual compound growth.'
-          : 'Dicetak dari Kalkulator Uang Jajan · data tersimpan lokal di browser · bunga majemuk 8% per tahun.'}
+          ? 'Printed from My Wallet · data saved locally in browser · 8% annual compound growth.'
+          : 'Dicetak dari My Wallet · data tersimpan lokal di browser · bunga majemuk 8% per tahun.'}
       </p>
     </section>
   );

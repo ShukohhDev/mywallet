@@ -9,6 +9,7 @@ import {
 } from '../../lib/state';
 import { deleteReceipt, saveReceipt } from '../../lib/receipts';
 import { formatIDR, formatShortDate, monthKey, monthLabel, todayISO } from '../../lib/money';
+import { isPocketCategory } from '../../lib/allocation';
 import { uid } from '../../lib/id';
 import { translate } from '../../lib/i18n';
 import { MoneyInput } from './ui/MoneyInput';
@@ -27,7 +28,10 @@ export interface ExpensesPanelProps {
 export function ExpensesPanel({ state, update, notify, lang = 'id' }: ExpensesPanelProps) {
   const isEn = lang === 'en';
 
-  const firstAllocated = state.categories.find((c) => c.ratio > 0 && !c.off);
+  const firstAllocated =
+    state.allocationMode === 'manual'
+      ? state.categories.find((c) => isPocketCategory(c))
+      : state.categories.find((c) => c.ratio > 0 && !c.off);
   const [date, setDate] = useState(todayISO());
   const [categoryId, setCategoryId] = useState(firstAllocated?.id ?? state.categories[0]?.id ?? 'makan');
   const [customAddedId, setCustomAddedId] = useState<string | null>(null);
@@ -49,7 +53,10 @@ export function ExpensesPanel({ state, update, notify, lang = 'id' }: ExpensesPa
   const [newCategory, setNewCategory] = useState('');
 
   const allocatedCategories = (() => {
-    const list = state.categories.filter((c) => c.ratio > 0 && !c.off);
+    const list =
+      state.allocationMode === 'manual'
+        ? state.categories.filter((c) => isPocketCategory(c))
+        : state.categories.filter((c) => c.ratio > 0 && !c.off);
     return list.length > 0 ? list : state.categories;
   })();
 
@@ -68,7 +75,11 @@ export function ExpensesPanel({ state, update, notify, lang = 'id' }: ExpensesPa
 
   const filterCategories = (() => {
     const expenseCatIds = new Set(state.expenses.map((item) => item.categoryId));
-    return state.categories.filter((cat) => (cat.ratio > 0 && !cat.off) || expenseCatIds.has(cat.id));
+    return state.categories.filter((cat) =>
+      state.allocationMode === 'manual'
+        ? isPocketCategory(cat) || expenseCatIds.has(cat.id)
+        : (cat.ratio > 0 && !cat.off) || expenseCatIds.has(cat.id),
+    );
   })();
 
   const monthKeys = [...new Set(state.expenses.map((item) => monthKey(item.date)))].sort().reverse();
@@ -113,7 +124,10 @@ export function ExpensesPanel({ state, update, notify, lang = 'id' }: ExpensesPa
     setWalletId('');
     setEditingId(null);
     setCustomAddedId(null);
-    const allocated = state.categories.filter((c) => c.ratio > 0 && !c.off);
+    const allocated =
+      state.allocationMode === 'manual'
+        ? state.categories.filter((c) => isPocketCategory(c))
+        : state.categories.filter((c) => c.ratio > 0 && !c.off);
     if (allocated[0]) setCategoryId(allocated[0].id);
     setReceiptId(null);
     setReceiptError('');

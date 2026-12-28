@@ -221,7 +221,7 @@ export function notifyDue(state: Pick<AppState, 'bills' | 'debts'>, now: Date = 
       'amount' in item
         ? billRemainingThisMonth(item, now)
         : Math.min(item.installment, Math.max(0, item.total - item.paid));
-    new Notification('Pengingat Kalkulator Uang Jajan', {
+    new Notification('Pengingat My Wallet', {
       body: `${item.name} jatuh tempo ${when}, ${formatIDR(amount)}.`,
     });
     map[item.id] = today;

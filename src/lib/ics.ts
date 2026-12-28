@@ -35,7 +35,7 @@ export function buildICS(state: Pick<AppState, 'bills' | 'debts'>, now: Date = n
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Kalkulator Uang Jajan//Kewajiban//ID',
+    'PRODID:-//My Wallet//Kewajiban//ID',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
   ];
@@ -44,7 +44,7 @@ export function buildICS(state: Pick<AppState, 'bills' | 'debts'>, now: Date = n
     const start = nextDue(bill.dueDay, now);
     lines.push(
       'BEGIN:VEVENT',
-      `UID:${bill.id}-tagihan@kalkulator-duitmu`,
+      `UID:${bill.id}-tagihan@mywallet`,
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${dateValue(start)}`,
       'RRULE:FREQ=MONTHLY',
@@ -61,7 +61,7 @@ export function buildICS(state: Pick<AppState, 'bills' | 'debts'>, now: Date = n
     const perMonth = Math.min(debt.installment, remaining);
     lines.push(
       'BEGIN:VEVENT',
-      `UID:${debt.id}-utang@kalkulator-duitmu`,
+      `UID:${debt.id}-utang@mywallet`,
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${dateValue(start)}`,
       `RRULE:FREQ=MONTHLY;COUNT:${count}`,

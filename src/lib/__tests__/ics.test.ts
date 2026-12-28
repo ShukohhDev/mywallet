@@ -18,7 +18,7 @@ describe('ekspor kalender .ics', () => {
         expect(ics).toContain('DTSTART;VALUE=DATE:20261020');
         expect(ics).toContain('RRULE:FREQ=MONTHLY');
         expect(ics).toContain('SUMMARY:Listrik · tagihan ');
-        expect(ics).toContain('UID:b1-tagihan@kalkulator-duitmu');
+        expect(ics).toContain('UID:b1-tagihan@mywallet');
         // tanggal sudah lewat bulan ini → geser ke bulan depan
         const past = buildICS(state, new Date(2026, 9, 25));
         expect(past).toContain('DTSTART;VALUE=DATE:20261120');
@@ -31,8 +31,8 @@ describe('ekspor kalender .ics', () => {
         ];
         const ics = buildICS(state, now);
         expect(ics).toContain('RRULE:FREQ=MONTHLY;COUNT:4');
-        expect(ics).toContain('UID:d1-utang@kalkulator-duitmu');
-        expect(ics).not.toContain('UID:d2-utang@kalkulator-duitmu');
+        expect(ics).toContain('UID:d1-utang@mywallet');
+        expect(ics).not.toContain('UID:d2-utang@mywallet');
     });
     it('koma dan titik koma di nama diri-escape', () => {
         const state = initialState();

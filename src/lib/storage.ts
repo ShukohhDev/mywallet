@@ -1,4 +1,4 @@
-import type { AppState, Category, CategoryKind, ColorTheme, EndSavingsHistoryEntry, Expense, Goal, Income, IncomeDestination, PeriodMode, Wallet } from '../types/finance';
+import type { AllocationMode, AppState, Category, CategoryKind, ColorTheme, EndSavingsHistoryEntry, Expense, Goal, Income, IncomeDestination, PeriodMode, Wallet } from '../types/finance';
 import { initialState, defaultCategories, defaultWallets, syncEndSavingsWallet, END_SAVINGS_WALLET_ID, PULSA_CATEGORY, CICILAN_CATEGORY, TAGIHAN_CATEGORY } from './state';
 import { migrateProfileId, isProfileId } from './profiles';
 import { currentUser } from './auth';
@@ -14,7 +14,26 @@ function stateKey(): string {
 }
 
 export function isColorTheme(value: unknown): value is ColorTheme {
-  return value === 'emerald' || value === 'sage' || value === 'nordic';
+  return (
+    value === 'mywallet' ||
+    value === 'amber' ||
+    value === 'sapphire' ||
+    value === 'emerald' ||
+    value === 'sage' ||
+    value === 'nordic'
+  );
+}
+
+function sanitizeManualAllocations(value: unknown): Record<string, number> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(value as UnknownRec)) {
+    const amount = Math.round(num(v, -1));
+    if (k && Number.isFinite(amount) && amount >= 0) {
+      out[k] = amount;
+    }
+  }
+  return out;
 }
 
 function isPeriodMode(value: unknown): value is PeriodMode {
@@ -334,10 +353,13 @@ export function sanitize(raw: unknown): AppState {
   const wallets = syncEndSavingsWallet(rawWallets, endSavings, endSavingsTargetWalletId);
   const profile = migrateProfileId(data.profile);
   const profileCategories = sanitizeProfileCategories(data.profileCategories, profile, categories);
+  const allocationMode: AllocationMode = data.allocationMode === 'manual' ? 'manual' : 'auto';
   const state: AppState = {
     version: 1,
     mode: isPeriodMode(data.mode) ? data.mode : null,
     allowance: Math.max(0, num(data.allowance)),
+    allocationMode,
+    manualAllocations: sanitizeManualAllocations(data.manualAllocations),
     incomeVar: data.incomeVar === true,
     allowanceMax: Math.max(0, num(data.allowanceMax)),
     bonusSplit: sanitizeBonusSplit(data.bonusSplit) as unknown as Record<string, number>,
@@ -355,7 +377,7 @@ export function sanitize(raw: unknown): AppState {
     wallets,
     currentAge: Math.max(1, num(data.currentAge, base.currentAge)),
     theme: data.theme === 'dark' ? 'dark' : 'light',
-    colorTheme: isColorTheme(data.colorTheme) ? data.colorTheme : 'emerald',
+    colorTheme: isColorTheme(data.colorTheme) ? data.colorTheme : 'mywallet',
     activity: sanitizeActivity(data.activity),
     endSavings,
     endSavingsTargetWalletId,

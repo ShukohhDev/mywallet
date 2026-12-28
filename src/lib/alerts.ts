@@ -86,7 +86,7 @@ export function notifyAlerts(state: AppState, derived: DerivedState, now: Date =
   let sent = 0;
   for (const alert of alerts) {
     if (map[alert.id] === today) continue;
-    new Notification('Peringatan Kalkulator Uang Jajan', { body: alert.text });
+    new Notification('Peringatan My Wallet', { body: alert.text });
     map[alert.id] = today;
     sent += 1;
   }

@@ -153,6 +153,162 @@
   color-scheme: dark;
 }
 
+/* ---- My Wallet Signature Theme (Default - Light) ---- */
+[data-color-theme='mywallet'] {
+  --bg:        #F3F8F5;
+  --bg-2:      #E5F0E9;
+  --surface:   #FFFFFF;
+  --surface-2: #EBF5EE;
+  --surface-3: #DCECE1;
+  --text:      #0D2116;
+  --text-2:    #213D2E;
+  --muted:     #496354;
+  --border:    #D1E0D6;
+  --border-2:  #B5CBBF;
+  --accent:       #0E6B42;
+  --accent-hover: #0A5433;
+  --accent-press: #073E25;
+  --accent-2:     #15803D;
+  --accent-3:     #A8EB6C;
+  --accent-coin:  #D99B00;
+  --accent-soft:  rgba(14, 107, 66, 0.09);
+  --accent-glow:  rgba(14, 107, 66, 0.24);
+  --gradient-brand: #0E6B42;
+  --gradient-hero:  var(--surface);
+  --shadow-accent: 0 4px 12px rgba(14, 107, 66, 0.22);
+  --on-accent: #FFFFFF;
+}
+
+/* ---- My Wallet Signature Theme (Dark) ---- */
+[data-theme='dark'][data-color-theme='mywallet'] {
+  --bg:        #08130D;
+  --bg-2:      #040A06;
+  --surface:   #0F1F17;
+  --surface-2: #162B20;
+  --surface-3: #1E382A;
+  --text:      #F2FBF5;
+  --text-2:    #D8EADF;
+  --muted:     #8FAF9B;
+  --border:    #223D2F;
+  --border-2:  #2F5240;
+  --accent:       #4ADE80;
+  --accent-hover: #A8EB6C;
+  --accent-press: #22C55E;
+  --accent-2:     #A8EB6C;
+  --accent-3:     #FFD447;
+  --accent-coin:  #FFD447;
+  --accent-soft:  rgba(168, 235, 108, 0.14);
+  --accent-glow:  rgba(74, 222, 128, 0.28);
+  --gradient-brand: #4ADE80;
+  --gradient-hero:  var(--surface);
+  --shadow-accent: 0 4px 12px rgba(74, 222, 128, 0.25);
+  --on-accent: #062012;
+}
+
+/* ---- Coin Amber Theme (Light) ---- */
+[data-color-theme='amber'] {
+  --bg:        #FDFBF7;
+  --bg-2:      #F5EFE2;
+  --surface:   #FFFFFF;
+  --surface-2: #FEF7E6;
+  --surface-3: #FDEEC7;
+  --text:      #1F160A;
+  --text-2:    #44341D;
+  --muted:     #6E5A3E;
+  --border:    #E8DEC8;
+  --border-2:  #D7C6A3;
+  --accent:       #B45309;
+  --accent-hover: #92400E;
+  --accent-press: #78350F;
+  --accent-2:     #D97706;
+  --accent-3:     #FFD447;
+  --accent-coin:  #D97706;
+  --accent-soft:  rgba(180, 83, 9, 0.09);
+  --accent-glow:  rgba(180, 83, 9, 0.22);
+  --gradient-brand: #B45309;
+  --gradient-hero:  var(--surface);
+  --shadow-accent: 0 4px 12px rgba(180, 83, 9, 0.22);
+  --on-accent: #FFFFFF;
+}
+
+/* ---- Coin Amber Theme (Dark) ---- */
+[data-theme='dark'][data-color-theme='amber'] {
+  --bg:        #120F0A;
+  --bg-2:      #0A0805;
+  --surface:   #1C1710;
+  --surface-2: #282015;
+  --surface-3: #362B1C;
+  --text:      #FDF8EE;
+  --text-2:    #EFE3CC;
+  --muted:     #B3A080;
+  --border:    #3B3020;
+  --border-2:  #4F402A;
+  --accent:       #FBBF24;
+  --accent-hover: #FCD34D;
+  --accent-press: #D97706;
+  --accent-2:     #FCD34D;
+  --accent-3:     #FDE68A;
+  --accent-coin:  #FFD447;
+  --accent-soft:  rgba(251, 191, 36, 0.14);
+  --accent-glow:  rgba(251, 191, 36, 0.28);
+  --gradient-brand: #FBBF24;
+  --gradient-hero:  var(--surface);
+  --shadow-accent: 0 4px 12px rgba(251, 191, 36, 0.24);
+  --on-accent: #1C1305;
+}
+
+/* ---- Ocean Sapphire Theme (Light) ---- */
+[data-color-theme='sapphire'] {
+  --bg:        #F4F7FC;
+  --bg-2:      #E6EEF9;
+  --surface:   #FFFFFF;
+  --surface-2: #EFF6FF;
+  --surface-3: #DBEAFE;
+  --text:      #0F172A;
+  --text-2:    #1E293B;
+  --muted:     #475569;
+  --border:    #CBD5E1;
+  --border-2:  #94A3B8;
+  --accent:       #1D4ED8;
+  --accent-hover: #1E40AF;
+  --accent-press: #1E3A8A;
+  --accent-2:     #2563EB;
+  --accent-3:     #60A5FA;
+  --accent-coin:  #D99B00;
+  --accent-soft:  rgba(29, 78, 216, 0.09);
+  --accent-glow:  rgba(29, 78, 216, 0.22);
+  --gradient-brand: #1D4ED8;
+  --gradient-hero:  var(--surface);
+  --shadow-accent: 0 4px 12px rgba(29, 78, 216, 0.22);
+  --on-accent: #FFFFFF;
+}
+
+/* ---- Ocean Sapphire Theme (Dark) ---- */
+[data-theme='dark'][data-color-theme='sapphire'] {
+  --bg:        #090F1C;
+  --bg-2:      #04070E;
+  --surface:   #111A2E;
+  --surface-2: #192540;
+  --surface-3: #223255;
+  --text:      #F8FAFC;
+  --text-2:    #E2E8F0;
+  --muted:     #94A3B8;
+  --border:    #263659;
+  --border-2:  #354A78;
+  --accent:       #60A5FA;
+  --accent-hover: #93C5FD;
+  --accent-press: #2563EB;
+  --accent-2:     #93C5FD;
+  --accent-3:     #BFDBFE;
+  --accent-coin:  #FFD447;
+  --accent-soft:  rgba(96, 165, 250, 0.14);
+  --accent-glow:  rgba(96, 165, 250, 0.28);
+  --gradient-brand: #60A5FA;
+  --gradient-hero:  var(--surface);
+  --shadow-accent: 0 4px 12px rgba(96, 165, 250, 0.24);
+  --on-accent: #081426;
+}
+
 /* ---- Cozy Sage Theme (Light) ---- */
 [data-color-theme='sage'] {
   --bg:        #FBF9F5;
@@ -1509,14 +1665,79 @@ select option {
   perspective: none !important;
 }
 
-/* Stacking context elevation when quick modal is open */
-.has-quick-open .topbar,
-.has-quick-open #slot-section-nav,
-.has-quick-open .section-nav,
+/* Stacking context elevation: only raise the container that owns the open quick modal */
+.topbar.has-active-quick,
+#slot-section-nav.has-active-quick,
+#slot-section-nav.has-active-quick .section-nav,
 .topbar:has(.quick-pop),
 #slot-section-nav:has(.quick-pop),
 .section-nav:has(.quick-pop) {
   z-index: 9999 !important;
+}
+
+.has-quick-open #slot-section-nav:not(.has-active-quick),
+.has-quick-open #slot-section-nav:not(.has-active-quick) .section-nav,
+.has-quick-open .topbar:not(.has-active-quick) {
+  z-index: 20 !important;
+}
+
+/* Allocation mode toggle & manual mode banner */
+.alloc-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-2);
+  background: var(--surface-2);
+}
+
+.alloc-mode-btn {
+  min-height: 28px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.alloc-mode-active {
+  color: var(--on-accent, #FFFFFF) !important;
+}
+
+.alloc-manual-banner {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-2);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.alloc-manual-banner.is-needs-budget {
+  border-color: var(--warn);
+  background: var(--warn-soft);
+  color: var(--text);
+}
+
+.chip-manual-mode {
+  border-color: var(--warn);
+  background: var(--warn-soft);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.alloc-manual-summary {
+  margin-top: 8px;
+}
+
+[data-theme='dark'][data-color-theme='mywallet'] .btn-primary,
+[data-theme='dark'][data-color-theme='amber'] .btn-primary,
+[data-theme='dark'][data-color-theme='sapphire'] .btn-primary,
+[data-theme='dark'][data-color-theme='mywallet'] .nav-chip-on,
+[data-theme='dark'][data-color-theme='amber'] .nav-chip-on,
+[data-theme='dark'][data-color-theme='sapphire'] .nav-chip-on {
+  color: var(--on-accent, #062012);
 }
 
 .quick-backdrop {

@@ -143,6 +143,25 @@ describe('sapuan akhir periode ke pot tabungan', () => {
         expect(next.endSavings).toBe(0);
         expect(next.endSavingsHistory[0].amount).toBe(560_000);
     });
+    it('mode manual: saat ganti periode sisa disapu lalu allowance dan manualAllocations direset ke 0', () => {
+        const state = stateWith({
+            mode: 'week',
+            allowance: 200_000,
+            allocationMode: 'manual',
+            manualAllocations: { makan: 100_000, transport: 60_000 },
+            periodKey: PREV.startISO,
+            endSavings: 0,
+            expenses: [
+                { id: 'e1', date: '2026-10-01', categoryId: 'makan', note: '', amount: 40_000 },
+            ],
+        });
+        const next = sweepTransition(state, CUR);
+        expect(next.periodKey).toBe(CUR.startISO);
+        expect(next.allowance).toBe(0);
+        expect(next.manualAllocations).toEqual({});
+        expect(next.endSavings).toBe(0);
+        expect(next.endSavingsHistory[0].amount).toBe(120_000);
+    });
 });
 describe('derive tanpa rollover', () => {
     it('sisa periode = allowance − belanja (pot di luar perhitungan)', () => {

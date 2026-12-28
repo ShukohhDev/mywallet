@@ -2,7 +2,7 @@ import type { AppState } from '../types/finance';
 import { monthKey, monthLabel } from './money';
 
 const HEAD = {
-  backgroundColor: '#0F766E',
+  backgroundColor: '#0E6B42',
   color: '#ffffff',
   fontWeight: 'bold' as const,
   align: 'left' as const,
@@ -111,5 +111,5 @@ export async function exportXlsx(state: AppState): Promise<void> {
     { data: transactionRows, sheet: 'Transaksi', columns: [{ width: 13 }, { width: 14 }, { width: 24 }, { width: 36 }, { width: 16 }], stickyRowsCount: 1 },
     { data: categoryRows, sheet: 'Ringkasan Kategori', columns: [{ width: 26 }, { width: 18 }, { width: 18 }, { width: 10 }], stickyRowsCount: 1 },
     { data: monthRows, sheet: 'Ringkasan Bulan', columns: [{ width: 20 }, { width: 18 }, { width: 18 }, { width: 16 }], stickyRowsCount: 1 },
-  ]).toFile(`kalkulator-duitmu-${date}.xlsx`);
+  ]).toFile(`my-wallet-${date}.xlsx`);
 }

@@ -88,7 +88,7 @@ export function ReportIssueCard({
       return;
     }
     const template = [
-      `[${type}] Kalkulator Uang Jajan`,
+      `[${type}] My Wallet`,
       `Browser: ${navigator.userAgent}`,
       `Halaman: ${page.trim() || currentSection()}`,
       '',

@@ -15,7 +15,7 @@ const swRaw = () => pick(import.meta.glob('../../../public/sw.js', { query: '?ra
 describe('pwa', () => {
     it('manifest lengkap dan tersambung dari index.html', () => {
         const manifest = JSON.parse(manifestRaw());
-        expect(manifest.name).toBe('Kalkulator Uang Jajan');
+        expect(manifest.name).toBe('My Wallet');
         expect(manifest.start_url).toBe('/');
         expect(manifest.scope).toBe('/');
         expect(manifest.display).toBe('standalone');

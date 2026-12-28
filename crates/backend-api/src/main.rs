@@ -608,6 +608,7 @@ fn build_app(state: AppState) -> Router {
         "http://127.0.0.1:5173".parse().unwrap(),
         "http://localhost:4173".parse().unwrap(),
         "https://kalkulator-duit.shukohdev.web.id".parse().unwrap(),
+        "https://mywallet.shukohdev.web.id".parse().unwrap(),
     ];
 
     let cors = CorsLayer::new()

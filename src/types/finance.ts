@@ -1,6 +1,7 @@
 export type PeriodMode = 'week' | 'month';
 export type ThemeMode = 'light' | 'dark';
-export type ColorTheme = 'emerald' | 'sage' | 'nordic';
+export type ColorTheme = 'mywallet' | 'amber' | 'sapphire' | 'emerald' | 'sage' | 'nordic';
+export type AllocationMode = 'auto' | 'manual';
 export type Language = 'id' | 'en';
 export type CategoryKind = 'harian' | 'keinginan' | 'tabungan';
 export type LifestyleId = 'hemat' | 'seimbang' | 'santai';
@@ -127,6 +128,8 @@ export interface AppState {
   version: number;
   mode: PeriodMode | null;
   allowance: number;
+  allocationMode?: AllocationMode;
+  manualAllocations?: Record<string, number>;
   incomeVar: boolean;
   allowanceMax: number;
   bonusSplit: Record<string, number>;

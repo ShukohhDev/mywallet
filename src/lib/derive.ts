@@ -1,5 +1,5 @@
 import type { AppState, Expense, Income, PeriodMode } from '../types/finance';
-import { allocationFor, dailyAllowanceEntries, periodRange, type PeriodRange } from './allocation';
+import { categoryAllocatedAmount, dailyAllowanceEntries, periodRange, type PeriodRange } from './allocation';
 import {
   addDays,
   daysBetween,
@@ -104,7 +104,7 @@ export function derive(state: AppState, now: Date = new Date()): DerivedState {
   let allocationInPeriod = 0;
   if (period) {
     for (const category of state.categories) {
-      const value = allocationFor(state.allowance, category.id, state.categories);
+      const value = categoryAllocatedAmount(state, category.id);
       allocationByCategory[category.id] = value;
       allocationInPeriod += value;
     }

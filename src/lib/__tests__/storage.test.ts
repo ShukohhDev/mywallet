@@ -244,16 +244,19 @@ describe('daftar rencana belanja (shoppingList)', () => {
     });
 });
 describe('tema warna tampilan (colorTheme)', () => {
-    it('mempertahankan tema sage dan nordic yang dipilih pengguna', () => {
+    it('mempertahankan tema mywallet, amber, sapphire, emerald, sage, dan nordic yang dipilih pengguna', () => {
+        expect(sanitize({ version: 1, colorTheme: 'mywallet' }).colorTheme).toBe('mywallet');
+        expect(sanitize({ version: 1, colorTheme: 'amber' }).colorTheme).toBe('amber');
+        expect(sanitize({ version: 1, colorTheme: 'sapphire' }).colorTheme).toBe('sapphire');
         expect(sanitize({ version: 1, colorTheme: 'sage' }).colorTheme).toBe('sage');
         expect(sanitize({ version: 1, colorTheme: 'nordic' }).colorTheme).toBe('nordic');
         expect(sanitize({ version: 1, colorTheme: 'emerald' }).colorTheme).toBe('emerald');
     });
-    it('mengembalikan tema default emerald untuk data lama atau nilai tidak valid', () => {
-        expect(sanitize({ version: 1 }).colorTheme).toBe('emerald');
-        expect(sanitize({ version: 1, colorTheme: 'invalid-theme' }).colorTheme).toBe('emerald');
-        expect(sanitize({ version: 1, colorTheme: 123 }).colorTheme).toBe('emerald');
-        expect(sanitize({ version: 1, colorTheme: null }).colorTheme).toBe('emerald');
+    it('mengembalikan tema default mywallet untuk data lama atau nilai tidak valid', () => {
+        expect(sanitize({ version: 1 }).colorTheme).toBe('mywallet');
+        expect(sanitize({ version: 1, colorTheme: 'invalid-theme' }).colorTheme).toBe('mywallet');
+        expect(sanitize({ version: 1, colorTheme: 123 }).colorTheme).toBe('mywallet');
+        expect(sanitize({ version: 1, colorTheme: null }).colorTheme).toBe('mywallet');
     });
     it('idempoten saat diserialisasi dan dideserialisasi ulang', () => {
         const original = sanitize({ version: 1, colorTheme: 'sage' });

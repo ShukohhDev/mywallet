@@ -4,7 +4,6 @@ import type { AppState, Language } from '../../types/finance';
 import type { DerivedState } from '../../lib/derive';
 import { CHART_FONT, MUTED_COLOR } from '../../lib/chartSetup';
 import { formatIDR } from '../../lib/money';
-import { roundTo500 } from '../../lib/allocation';
 import { ChartCanvas } from './ui/ChartCanvas';
 
 export function AllocationDonut({
@@ -22,7 +21,7 @@ export function AllocationDonut({
   const rows = state.categories
     .map((category) => ({
       category,
-      allocated: roundTo500(state.allowance * category.ratio),
+      allocated: derived.allocationByCategory[category.id] ?? 0,
       spent: derived.spentByCategory[category.id] ?? 0,
     }))
     .filter((row) => row.spent > 0 || row.allocated > 0);

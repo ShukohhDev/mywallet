@@ -87,7 +87,7 @@ export function DataControls({
 
   function exportFile() {
     download(
-      `kalkulator-duitmu-${new Date().toISOString().slice(0, 10)}.json`,
+      `my-wallet-${new Date().toISOString().slice(0, 10)}.json`,
       new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }),
     );
     notify?.(isEn ? 'Backup saved (.json).' : 'Cadangan tersimpan (.json).');

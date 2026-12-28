@@ -9,7 +9,7 @@ export const DEVICE_THEME_KEY = 'kalkulator-duitmu:device-theme';
 const VIEWS = ['day', 'week', 'month', 'year'] as const;
 const CHART_TYPES = ['bar', 'line', 'donut', 'category'] as const;
 const CURRENCIES = ['idr', 'usd'] as const;
-const COLOR_THEMES: ColorTheme[] = ['emerald', 'sage', 'nordic'];
+const COLOR_THEMES: ColorTheme[] = ['mywallet', 'amber', 'sapphire', 'emerald', 'sage', 'nordic'];
 const THEMES: ThemeMode[] = ['light', 'dark'];
 
 export interface UserPrefs {
@@ -33,7 +33,7 @@ export function getDeviceColorTheme(): ColorTheme {
   } catch {
     // ignore storage errors
   }
-  return 'emerald';
+  return 'mywallet';
 }
 
 export function setDeviceColorTheme(colorTheme: ColorTheme): void {

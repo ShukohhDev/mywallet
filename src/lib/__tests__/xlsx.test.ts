@@ -37,6 +37,6 @@ describe('exportXlsx', () => {
         expect(months[1][0]).toBe('Oktober 2026');
         expect(months[1][1].value).toBe(50_000);
         expect(months[1][2].value).toBe(40_000);
-        expect(mocks.toFile).toHaveBeenCalledWith(expect.stringMatching(/^kalkulator-duitmu-\d{4}-\d{2}-\d{2}\.xlsx$/));
+        expect(mocks.toFile).toHaveBeenCalledWith(expect.stringMatching(/^my-wallet-\d{4}-\d{2}-\d{2}\.xlsx$/));
     });
 });

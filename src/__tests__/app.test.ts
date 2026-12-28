@@ -88,7 +88,7 @@ afterEach(() => {
 
 describe('alur aplikasi', () => {
   it('membuka pilihan periode saat pertama kali', () => {
-    expect(container.textContent).toContain('Kalkulator Uang Jajan');
+    expect(container.textContent).toContain('My Wallet');
     expect(container.textContent).toContain('1 Minggu');
     expect(container.textContent).toContain('1 Bulan');
   });
@@ -1322,7 +1322,7 @@ describe('fase 6: bukti catat cepat, skor kesehatan, tantangan, .ics, salin lapo
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     const text = writeText.mock.calls[0][0];
-    expect(text).toContain('[Saran] Kalkulator Uang Jajan');
+    expect(text).toContain('[Saran] My Wallet');
     expect(text).toContain('Browser: ');
     expect(text).toContain('Halaman: Dompet');
     expect(text).toContain('Pesan: Tombol setor tidak muncul di HP.');
@@ -1412,5 +1412,57 @@ describe('fase 6: bukti catat cepat, skor kesehatan, tantangan, .ics, salin lapo
     // Hapus pengeluaran dan saldo GoPay kembali menjadi 250.000
     clickText('.tx-actions button', 'Hapus');
     expect(gopayInput.value).toBe('250.000');
+  });
+
+  it('modal catat cepat mengangkat topbar saat scroll di atas agar bar halaman ada di bawahnya', () => {
+    click('.period-option');
+    const topbar = container.querySelector<HTMLElement>('.topbar')!;
+    const navSlot = container.querySelector<HTMLElement>('#slot-section-nav')!;
+    click('.topbar-quick-wrapper .btn-quick-expense');
+    expect(topbar.classList.contains('has-active-quick')).toBe(true);
+    expect(navSlot.classList.contains('has-active-quick')).toBe(false);
+    expect(container.querySelector<HTMLElement>('.quick-pop')!).not.toBeNull();
+    click('#btn-close-quick');
+    expect(topbar.classList.contains('has-active-quick')).toBe(false);
+  });
+
+  it('mode alokasi manual mempertahankan angka saat pindah dan tidak menimpa saku saat jatah diubah', () => {
+    click('.period-option');
+    setValue('#allowance', '200000');
+    const makanBefore = container.querySelector<HTMLInputElement>('#alloc-makan')!.value;
+    expect(makanBefore).not.toBe('0');
+
+    click('#btn-alloc-mode-manual');
+    expect(loadState().allocationMode).toBe('manual');
+    const makanAfterSwitch = container.querySelector<HTMLInputElement>('#alloc-makan')!.value;
+    expect(makanAfterSwitch).toBe(makanBefore);
+
+    // Ubah jatah periode di mode manual tidak boleh menimpa nilai kartu saku
+    setValue('#allowance', '300000');
+    expect(container.querySelector<HTMLInputElement>('#alloc-makan')!.value).toBe(makanBefore);
+    expect(container.querySelector<HTMLElement>('.alloc-manual-summary')!.textContent).toContain('Sisa belum dibagi');
+
+    // Edit satu kartu saku secara manual
+    setValue('#alloc-makan', '50000');
+    expect(loadState().manualAllocations?.makan).toBe(50_000);
+  });
+
+  it('tema default adalah mywallet serta mendukung Coin Amber dan Ocean Sapphire', () => {
+    click('.period-option');
+    expect(document.documentElement.dataset.colorTheme).toBe('mywallet');
+    expect(loadState().colorTheme).toBe('mywallet');
+
+    click('#nav-data');
+    const amberBtn = container.querySelector<HTMLElement>('.theme-card-option[data-theme="amber"]')!;
+    expect(amberBtn).not.toBeNull();
+    flushSync(() => { amberBtn.click(); });
+    expect(document.documentElement.dataset.colorTheme).toBe('amber');
+    expect(loadState().colorTheme).toBe('amber');
+
+    const sapphireBtn = container.querySelector<HTMLElement>('.theme-card-option[data-theme="sapphire"]')!;
+    expect(sapphireBtn).not.toBeNull();
+    flushSync(() => { sapphireBtn.click(); });
+    expect(document.documentElement.dataset.colorTheme).toBe('sapphire');
+    expect(loadState().colorTheme).toBe('sapphire');
   });
 });
