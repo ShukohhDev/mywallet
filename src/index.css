@@ -6750,17 +6750,17 @@ select option {
 .auth-cta-dock {
   position: relative;
   width: 100%;
-  min-height: 76px;
+  min-height: 82px;
   margin-top: 8px;
-  padding: 12px;
+  padding: 14px 16px;
   border-radius: 18px;
   border: 1px solid var(--border);
   background: var(--surface-2);
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  isolation: isolate;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .auth-cta-dock.is-ready {
@@ -6769,13 +6769,16 @@ select option {
 }
 
 .auth-cta-dock .auth-submit {
+  position: relative;
+  z-index: 1;
   width: auto !important;
   min-width: 156px;
   margin-top: 0 !important;
   padding: 10px 22px;
   border-radius: 999px;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.2s ease;
-  will-change: transform;
+  transform-origin: center center;
+  backface-visibility: hidden;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, box-shadow 0.2s ease, border-color 0.18s ease;
 }
 
 .auth-cta-dock .auth-submit.is-shy {

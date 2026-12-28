@@ -66,8 +66,8 @@ export function AuthGate({ onAuthed }: { onAuthed: (username: string) => void })
     const dockRect = dock.getBoundingClientRect();
     const btnW = btn.offsetWidth || 120;
     const btnH = btn.offsetHeight || 42;
-    const maxX = Math.max(0, (dockRect.width - btnW) / 2 - 12);
-    const maxY = Math.max(0, (dockRect.height - btnH) / 2 - 8);
+    const maxX = Math.max(0, (dockRect.width - btnW) / 2 - 18);
+    const maxY = Math.max(0, (dockRect.height - btnH) / 2 - 12);
     if (maxX <= 6) return;
 
     const centerX = dockRect.left + dockRect.width / 2 + offset.x;
@@ -324,7 +324,10 @@ export function AuthGate({ onAuthed }: { onAuthed: (username: string) => void })
                 type="submit"
                 disabled={busy}
                 style={{
-                  transform: `translate3d(${offset.x}px, ${offset.y}px, 0) rotate(${offset.rot}deg)`,
+                  transform:
+                    offset.x === 0 && offset.y === 0 && offset.rot === 0
+                      ? 'none'
+                      : `translate(${offset.x}px, ${offset.y}px) rotate(${offset.rot}deg)`,
                 }}
               >
                 {busy
