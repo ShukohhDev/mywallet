@@ -860,7 +860,7 @@ describe('akun & catatan aktivitas', () => {
   });
 
   it('tema warna yang dipilih pengguna tetap tersimpan setelah muat ulang dan keluar-masuk akun', async () => {
-    click('#nav-data');
+    click('#nav-pengaturan');
 
     const sageOption = [...container.querySelectorAll<HTMLElement>('.theme-card-option')].find((el) =>
       el.textContent?.includes('Cozy Sage'),
@@ -890,7 +890,7 @@ describe('akun & catatan aktivitas', () => {
     expect(document.documentElement.dataset.colorTheme).toBe('sage');
     expect(loadState().colorTheme).toBe('sage');
 
-    click('#nav-data');
+    click('#nav-pengaturan');
     const nordicOption = [...container.querySelectorAll<HTMLElement>('.theme-card-option')].find((el) =>
       el.textContent?.includes('Nordic Minimalist'),
     )!;
@@ -1452,7 +1452,7 @@ describe('fase 6: bukti catat cepat, skor kesehatan, tantangan, .ics, salin lapo
     expect(document.documentElement.dataset.colorTheme).toBe('mywallet');
     expect(loadState().colorTheme).toBe('mywallet');
 
-    click('#nav-data');
+    click('#nav-pengaturan');
     const amberBtn = container.querySelector<HTMLElement>('.theme-card-option[data-theme="amber"]')!;
     expect(amberBtn).not.toBeNull();
     flushSync(() => { amberBtn.click(); });
@@ -1464,5 +1464,26 @@ describe('fase 6: bukti catat cepat, skor kesehatan, tantangan, .ics, salin lapo
     flushSync(() => { sapphireBtn.click(); });
     expect(document.documentElement.dataset.colorTheme).toBe('sapphire');
     expect(loadState().colorTheme).toBe('sapphire');
+  });
+
+  it('tata letak baru Beranda/Analisis/Data, halaman Pengaturan, dan tombol Petunjuk berjalan baik', () => {
+    click('.period-option');
+    // Beranda: Kartu Saku di kolom kanan
+    expect(container.querySelector('.beranda-col-side #slot-wallet-cards')).not.toBeNull();
+    // Analisis: Bulan Ini vs Bulan Lalu dan Bagaimana Kalau berdampingan
+    expect(container.querySelector('#nav-analisis .split-grid-2 #slot-monthcompare')).not.toBeNull();
+    expect(container.querySelector('#nav-analisis .split-grid-2 #slot-whatif')).not.toBeNull();
+    // Data: PWA & FAQ dihapus, Laporkan Masalah & Catatan Aktivitas berdampingan
+    expect(container.querySelector('#slot-pwa')).toBeNull();
+    expect(container.querySelector('#slot-faq')).toBeNull();
+    expect(container.querySelector('#nav-data .split-grid-2 #slot-report-issue')).not.toBeNull();
+    expect(container.querySelector('#nav-data .split-grid-2 #slot-activity')).not.toBeNull();
+    // Pengaturan: ada Background, Tema, dan Keamanan Akun
+    expect(container.querySelector('#nav-pengaturan #slot-settings-bg')).not.toBeNull();
+    expect(container.querySelector('#nav-pengaturan #slot-theme-picker')).not.toBeNull();
+    expect(container.querySelector('#nav-pengaturan #slot-account-security')).not.toBeNull();
+    // Petunjuk (ikon lampu) membuka balon chat tutorial
+    click('#btn-page-guide');
+    expect(container.querySelector('.tour-bubble-wrap')).not.toBeNull();
   });
 });

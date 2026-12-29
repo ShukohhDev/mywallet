@@ -338,6 +338,26 @@ function sanitizeProfileCategories(
   return out;
 }
 
+function sanitizeBgUrl(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  if (
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('data:image/')
+  ) {
+    return trimmed;
+  }
+  return undefined;
+}
+
+function sanitizeWaPhone(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const cleaned = value.replace(/[^\d+]/g, '').slice(0, 20);
+  return cleaned || undefined;
+}
+
 export function sanitize(raw: unknown): AppState {
   const base = initialState();
   if (!raw || typeof raw !== 'object') return base;
@@ -384,6 +404,10 @@ export function sanitize(raw: unknown): AppState {
     endSavingsHistory: sanitizeEndSavingsHistory(data.endSavingsHistory),
     periodKey: /^\d{4}-\d{2}-\d{2}$/.test(periodKey) ? periodKey : '',
     shoppingList: sanitizeShoppingList(data.shoppingList),
+    backgroundUrl: sanitizeBgUrl(data.backgroundUrl),
+    backgroundDim: Math.min(85, Math.max(0, Math.round(num(data.backgroundDim, 45)))),
+    backgroundBlur: Math.min(16, Math.max(0, Math.round(num(data.backgroundBlur, 4)))),
+    whatsappPhone: sanitizeWaPhone(data.whatsappPhone),
   };
   if (state.goals.length > 0 && !state.goals.some((goal) => goal.primary)) {
     state.goals[0].primary = true;

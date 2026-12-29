@@ -139,225 +139,257 @@ export function AuthGate({ onAuthed }: { onAuthed: (username: string) => void })
     : isEn ? 'Fill both fields and the button will sit still.' : 'Isi nama pengguna dan kata sandi dulu ya.';
 
   return (
-    <div className="auth-gate">
-      <form
-        className={`card auth-card${authedSuccess ? ' is-auth-success' : ''}`}
-        onSubmit={(e) => void handleSubmit(e)}
-      >
-        <div className="auth-top-actions">
-          <button
-            type="button"
-            className="btn-auth-theme"
-            id="btn-auth-theme"
-            aria-label={isEn ? 'Toggle theme' : 'Ganti tema'}
-            title={
-              currentTheme === 'dark'
-                ? isEn ? 'Switch to light mode' : 'Ganti ke mode terang'
-                : isEn ? 'Switch to dark mode' : 'Ganti ke mode gelap'
-            }
-            onClick={() => {
-              const next: ThemeMode = currentTheme === 'dark' ? 'light' : 'dark';
-              setCurrentTheme(next);
-              setDeviceTheme(next);
-              document.documentElement.dataset.theme = next;
-            }}
-          >
-            {currentTheme === 'dark' ? <SunIcon /> : <MoonIcon />}
-          </button>
-          <button
-            type="button"
-            className="btn-lang-toggle"
-            aria-label={isEn ? 'Switch to English' : 'Ganti ke Bahasa Indonesia'}
-            title={isEn ? 'Switch to English' : 'Ganti ke Bahasa Indonesia'}
-            onClick={() => {
-              const next: Language = lang === 'id' ? 'en' : 'id';
-              setLang(next);
-              setDeviceLanguage(next);
-              savePrefs({ language: next });
-            }}
-          >
-            <span className={`lang-choice${lang === 'id' ? ' lang-active' : ''}`}>ID</span>
-            <span className="lang-sep">|</span>
-            <span className={`lang-choice${lang === 'en' ? ' lang-active' : ''}`}>EN</span>
-          </button>
-        </div>
-
-        <div className="auth-logo-wrap">
-          <img
-            src="/icon-192.png?v=20261229"
-            alt="Logo My Wallet"
-            className="auth-logo-img"
-            width={64}
-            height={64}
-          />
-        </div>
-        <h2 className="auth-title">
-          {authedSuccess
-            ? isEn ? "You're in!" : 'Berhasil masuk!'
-            : mode === 'daftar'
-            ? isEn ? 'Create Account' : 'Buat Akun'
-            : translate('auth.welcome', lang)}
-        </h2>
-        <p className="auth-sub">
-          {authedSuccess
-            ? isEn ? 'Opening your wallet…' : 'Membuka My Wallet…'
-            : first
-            ? translate('auth.tagline', lang)
-            : mode === 'masuk'
-            ? isEn
-              ? 'Sign in with your registered account.'
-              : 'Login dengan akun yang sudah anda daftarkan.'
-            : isEn
-            ? 'Create a new account here, fast and simple!'
-            : 'Bikin akun baru di sini yuk, praktis dan cepat!'}
-        </p>
-
-        {authedSuccess ? (
-          <div className="auth-success-state" role="status" aria-live="polite">
-            <span className="auth-success-circle" aria-hidden="true">
-              <CheckIcon size={32} />
-            </span>
+    <div className="auth-gate auth-gate-curtain">
+      <div className={`auth-curtain-shell${mode === 'daftar' ? ' is-register' : ''}${authedSuccess ? ' is-auth-success' : ''}`}>
+        <div className="auth-curtain" aria-hidden="true">
+          <div className="auth-curtain-panel">
+            <img
+              src="/icon-192.png?v=20261229"
+              alt=""
+              className="auth-curtain-logo"
+              width={72}
+              height={72}
+            />
+            <strong className="auth-curtain-brand">My Wallet</strong>
+            <p className="auth-curtain-copy">
+              {mode === 'daftar'
+                ? isEn
+                  ? 'Already have an account? Slide back and sign in anytime.'
+                  : 'Sudah punya akun? Kembali ke Masuk kapan saja.'
+                : isEn
+                ? 'Track pocket money, budgets, and savings effortlessly.'
+                : 'Atur uang saku, anggaran, dan tabunganmu dengan rapi.'}
+            </p>
           </div>
-        ) : (
-          <>
-            <div className="auth-modes">
-              <button
-                type="button"
-                className={`chip btn-mode-masuk${mode === 'masuk' ? ' chip-on' : ''}`}
-                onClick={() => {
-                  setMode('masuk');
-                  setError('');
-                }}
-              >
-                {translate('auth.loginTab', lang)}
-              </button>
-              <button
-                type="button"
-                className={`chip btn-mode-daftar${mode === 'daftar' ? ' chip-on' : ''}`}
-                onClick={() => {
-                  setMode('daftar');
-                  setError('');
-                }}
-              >
-                {translate('auth.registerTab', lang)}
-              </button>
-            </div>
+          <svg
+            className="auth-curtain-wave"
+            viewBox="0 0 120 600"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path d="M0,0 C75,110 20,210 72,320 C115,415 35,505 88,600 L0,600 Z" />
+          </svg>
+        </div>
 
-            <div className="field">
-              <label htmlFor="auth-user">{isEn ? 'Username' : 'Nama pengguna'}</label>
-              <div className={`auth-input-wrap${userValid ? ' is-valid' : ''}`}>
-                <input
-                  id="auth-user"
-                  className="input"
-                  value={username}
-                  autoComplete="username"
-                  maxLength={24}
-                  onChange={(e) => setUsername(e.target.value)}
-                />
-                {userValid && (
-                  <span className="auth-valid-dot" aria-hidden="true">
-                    <CheckIcon size={12} />
-                  </span>
-                )}
-              </div>
-            </div>
+        <form
+          className={`card auth-card auth-card-curtain${authedSuccess ? ' is-auth-success' : ''}`}
+          onSubmit={(e) => void handleSubmit(e)}
+        >
+          <div className="auth-top-actions">
+            <button
+              type="button"
+              className="btn-auth-theme"
+              id="btn-auth-theme"
+              aria-label={isEn ? 'Toggle theme' : 'Ganti tema'}
+              title={
+                currentTheme === 'dark'
+                  ? isEn ? 'Switch to light mode' : 'Ganti ke mode terang'
+                  : isEn ? 'Switch to dark mode' : 'Ganti ke mode gelap'
+              }
+              onClick={() => {
+                const next: ThemeMode = currentTheme === 'dark' ? 'light' : 'dark';
+                setCurrentTheme(next);
+                setDeviceTheme(next);
+                document.documentElement.dataset.theme = next;
+              }}
+            >
+              {currentTheme === 'dark' ? <SunIcon /> : <MoonIcon />}
+            </button>
+            <button
+              type="button"
+              className="btn-lang-toggle"
+              aria-label={isEn ? 'Switch to English' : 'Ganti ke Bahasa Indonesia'}
+              title={isEn ? 'Switch to English' : 'Ganti ke Bahasa Indonesia'}
+              onClick={() => {
+                const next: Language = lang === 'id' ? 'en' : 'id';
+                setLang(next);
+                setDeviceLanguage(next);
+                savePrefs({ language: next });
+              }}
+            >
+              <span className={`lang-choice${lang === 'id' ? ' lang-active' : ''}`}>ID</span>
+              <span className="lang-sep">|</span>
+              <span className={`lang-choice${lang === 'en' ? ' lang-active' : ''}`}>EN</span>
+            </button>
+          </div>
 
-            <div className="field">
-              <label htmlFor="auth-pass">{isEn ? 'Password' : 'Kata sandi'}</label>
-              <div className={`pass-wrap auth-input-wrap${passValid ? ' is-valid' : ''}`}>
-                <input
-                  id="auth-pass"
-                  className="input"
-                  type={showPass ? 'text' : 'password'}
-                  value={password}
-                  autoComplete={mode === 'daftar' ? 'new-password' : 'current-password'}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-                {passValid && (
-                  <span className="auth-valid-dot auth-valid-dot-pass" aria-hidden="true">
-                    <CheckIcon size={12} />
-                  </span>
-                )}
+          <div className="auth-logo-wrap auth-logo-mobile-only">
+            <img
+              src="/icon-192.png?v=20261229"
+              alt="Logo My Wallet"
+              className="auth-logo-img"
+              width={64}
+              height={64}
+            />
+          </div>
+          <h2 className="auth-title">
+            {authedSuccess
+              ? isEn ? "You're in!" : 'Berhasil masuk!'
+              : mode === 'daftar'
+              ? isEn ? 'Create Account' : 'Buat Akun'
+              : translate('auth.welcome', lang)}
+          </h2>
+          <p className="auth-sub">
+            {authedSuccess
+              ? isEn ? 'Opening your wallet…' : 'Membuka My Wallet…'
+              : first
+              ? translate('auth.tagline', lang)
+              : mode === 'masuk'
+              ? isEn
+                ? 'Sign in with your registered account.'
+                : 'Login dengan akun yang sudah anda daftarkan.'
+              : isEn
+              ? 'Create a new account here, fast and simple!'
+              : 'Bikin akun baru di sini yuk, praktis dan cepat!'}
+          </p>
+
+          {authedSuccess ? (
+            <div className="auth-success-state" role="status" aria-live="polite">
+              <span className="auth-success-circle" aria-hidden="true">
+                <CheckIcon size={32} />
+              </span>
+            </div>
+          ) : (
+            <>
+              <div className="auth-modes">
                 <button
                   type="button"
-                  className="pass-eye"
-                  aria-label={
-                    showPass
-                      ? isEn ? 'Hide password' : 'Sembunyikan kata sandi'
-                      : isEn ? 'Show password' : 'Tampilkan kata sandi'
-                  }
-                  title={
-                    showPass
-                      ? isEn ? 'Hide password' : 'Sembunyikan kata sandi'
-                      : isEn ? 'Show password' : 'Tampilkan kata sandi'
-                  }
-                  onClick={() => setShowPass((v) => !v)}
+                  className={`chip btn-mode-masuk${mode === 'masuk' ? ' chip-on' : ''}`}
+                  onClick={() => {
+                    setMode('masuk');
+                    setError('');
+                  }}
                 >
-                  {showPass ? <EyeOffIcon /> : <EyeOpenIcon />}
+                  {translate('auth.loginTab', lang)}
+                </button>
+                <button
+                  type="button"
+                  className={`chip btn-mode-daftar${mode === 'daftar' ? ' chip-on' : ''}`}
+                  onClick={() => {
+                    setMode('daftar');
+                    setError('');
+                  }}
+                >
+                  {translate('auth.registerTab', lang)}
                 </button>
               </div>
-            </div>
 
-            {error !== '' && <p className="auth-error">{error}</p>}
-
-            <div
-              ref={dockRef}
-              className={`auth-cta-dock${formReady ? ' is-ready' : ''}`}
-              onPointerMove={handleDockPointerMove}
-              onPointerLeave={handleDockPointerLeave}
-            >
-              <button
-                ref={btnRef}
-                className={`btn auth-submit${formReady ? ' is-ready' : ' is-shy'}`}
-                type="submit"
-                disabled={busy}
-                style={{
-                  transform: offsetX === 0 ? undefined : `translateX(${offsetX}px)`,
-                }}
-              >
-                {busy
-                  ? isEn ? 'Processing…' : 'Memproses…'
-                  : mode === 'daftar'
-                  ? isEn ? 'Register & Get Started' : 'Daftar & Mulai'
-                  : isEn ? 'Sign In' : 'Masuk'}
-              </button>
-            </div>
-
-            <div className="auth-chase-hint" aria-live="polite">
-              <span className={`auth-status-dot${formReady ? ' is-ready' : ''}`} aria-hidden="true" />
-              <span>{chaseHint}</span>
-            </div>
-            <p className="auth-kbd-hint muted small">
-              <kbd>Tab</kbd> {isEn ? 'focus' : 'fokus'} · <kbd>Enter</kbd> {isEn ? 'submit' : 'kirim'}
-            </p>
-
-            {!first && names.length > 0 && (
-              <div className="auth-existing">
-                <span className="muted small">
-                  {isEn ? 'Accounts on this device:' : 'Akun di perangkat ini:'}
-                </span>
-                <div className="auth-names">
-                  {names.map((name) => (
-                    <button
-                      key={name}
-                      type="button"
-                      className="chip btn-pick-account"
-                      data-name={name}
-                      onClick={() => {
-                        setUsername(name);
-                        setMode('masuk');
-                        setError('');
-                      }}
-                    >
-                      {name}
-                    </button>
-                  ))}
+              <div className="field">
+                <label htmlFor="auth-user">{isEn ? 'Username' : 'Nama pengguna'}</label>
+                <div className={`auth-input-wrap${userValid ? ' is-valid' : ''}`}>
+                  <input
+                    id="auth-user"
+                    className="input"
+                    value={username}
+                    autoComplete="username"
+                    maxLength={24}
+                    onChange={(e) => setUsername(e.target.value)}
+                  />
+                  {userValid && (
+                    <span className="auth-valid-dot" aria-hidden="true">
+                      <CheckIcon size={12} />
+                    </span>
+                  )}
                 </div>
               </div>
-            )}
-          </>
-        )}
-      </form>
+
+              <div className="field">
+                <label htmlFor="auth-pass">{isEn ? 'Password' : 'Kata sandi'}</label>
+                <div className={`pass-wrap auth-input-wrap${passValid ? ' is-valid' : ''}`}>
+                  <input
+                    id="auth-pass"
+                    className="input"
+                    type={showPass ? 'text' : 'password'}
+                    value={password}
+                    autoComplete={mode === 'daftar' ? 'new-password' : 'current-password'}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                  {passValid && (
+                    <span className="auth-valid-dot auth-valid-dot-pass" aria-hidden="true">
+                      <CheckIcon size={12} />
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    className="pass-eye"
+                    aria-label={
+                      showPass
+                        ? isEn ? 'Hide password' : 'Sembunyikan kata sandi'
+                        : isEn ? 'Show password' : 'Tampilkan kata sandi'
+                    }
+                    title={
+                      showPass
+                        ? isEn ? 'Hide password' : 'Sembunyikan kata sandi'
+                        : isEn ? 'Show password' : 'Tampilkan kata sandi'
+                    }
+                    onClick={() => setShowPass((v) => !v)}
+                  >
+                    {showPass ? <EyeOffIcon /> : <EyeOpenIcon />}
+                  </button>
+                </div>
+              </div>
+
+              {error !== '' && <p className="auth-error">{error}</p>}
+
+              <div
+                ref={dockRef}
+                className={`auth-cta-dock${formReady ? ' is-ready' : ''}`}
+                onPointerMove={handleDockPointerMove}
+                onPointerLeave={handleDockPointerLeave}
+              >
+                <button
+                  ref={btnRef}
+                  className={`btn auth-submit${formReady ? ' is-ready' : ' is-shy'}`}
+                  type="submit"
+                  disabled={busy}
+                  style={{
+                    transform: offsetX === 0 ? undefined : `translateX(${offsetX}px)`,
+                  }}
+                >
+                  {busy
+                    ? isEn ? 'Processing…' : 'Memproses…'
+                    : mode === 'daftar'
+                    ? isEn ? 'Register & Get Started' : 'Daftar & Mulai'
+                    : isEn ? 'Sign In' : 'Masuk'}
+                </button>
+              </div>
+
+              <div className="auth-chase-hint" aria-live="polite">
+                <span className={`auth-status-dot${formReady ? ' is-ready' : ''}`} aria-hidden="true" />
+                <span>{chaseHint}</span>
+              </div>
+              <p className="auth-kbd-hint muted small">
+                <kbd>Tab</kbd> {isEn ? 'focus' : 'fokus'} · <kbd>Enter</kbd> {isEn ? 'submit' : 'kirim'}
+              </p>
+
+              {!first && names.length > 0 && (
+                <div className="auth-existing">
+                  <span className="muted small">
+                    {isEn ? 'Accounts on this device:' : 'Akun di perangkat ini:'}
+                  </span>
+                  <div className="auth-names">
+                    {names.map((name) => (
+                      <button
+                        key={name}
+                        type="button"
+                        className="chip btn-pick-account"
+                        data-name={name}
+                        onClick={() => {
+                          setUsername(name);
+                          setMode('masuk');
+                          setError('');
+                        }}
+                      >
+                        {name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </form>
+      </div>
     </div>
   );
 }

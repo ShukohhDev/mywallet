@@ -154,4 +154,8 @@ export interface AppState {
   endSavingsHistory: EndSavingsHistoryEntry[];
   periodKey: string;
   shoppingList: Array<{ id: string; name: string; estimatedPrice: number; checked: boolean; categoryId?: string }>;
+  backgroundUrl?: string;
+  backgroundDim?: number;
+  backgroundBlur?: number;
+  whatsappPhone?: string;
 }

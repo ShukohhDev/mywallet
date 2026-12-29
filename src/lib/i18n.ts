@@ -10,6 +10,7 @@ export const TRANSLATIONS = {
         'nav.tabungan': 'Tabungan',
         'nav.laporan': 'Laporan',
         'nav.data': 'Data',
+        'nav.pengaturan': 'Pengaturan',
         'nav.admin': 'Admin',
         // Topbar & Header
         'topbar.brand': 'My Wallet',
@@ -419,6 +420,7 @@ export const TRANSLATIONS = {
         'nav.tabungan': 'Savings',
         'nav.laporan': 'Reports',
         'nav.data': 'Data',
+        'nav.pengaturan': 'Settings',
         'nav.admin': 'Admin',
         // Topbar & Header
         'topbar.brand': 'My Wallet',

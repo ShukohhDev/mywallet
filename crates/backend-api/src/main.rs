@@ -602,6 +602,29 @@ async fn compute_sweep(Json(req): Json<SweepRequest>) -> Json<SweepSummary> {
     ))
 }
 
+async fn whatsapp_webhook_verify(
+    axum::extract::Query(params): axum::extract::Query<std::collections::HashMap<String, String>>,
+) -> impl IntoResponse {
+    let expected = env::var("WHATSAPP_VERIFY_TOKEN").unwrap_or_default();
+    let token = params.get("hub.verify_token").map(|s| s.as_str()).unwrap_or("");
+    let challenge = params.get("hub.challenge").cloned().unwrap_or_default();
+    if !expected.is_empty() && token == expected {
+        (StatusCode::OK, challenge)
+    } else {
+        (StatusCode::FORBIDDEN, "Invalid verify token".to_string())
+    }
+}
+
+async fn whatsapp_webhook_receive(Json(payload): Json<serde_json::Value>) -> impl IntoResponse {
+    (
+        StatusCode::OK,
+        Json(serde_json::json!({
+            "ok": true,
+            "received": payload.get("object").cloned().unwrap_or(serde_json::Value::Null)
+        })),
+    )
+}
+
 fn build_app(state: AppState) -> Router {
     let allowed_origins = [
         "http://localhost:5173".parse().unwrap(),
@@ -629,6 +652,7 @@ fn build_app(state: AppState) -> Router {
         .route("/api/admin/users", get(admin_list_users))
         .route("/api/admin/users/{username}/role", patch(admin_update_user_role))
         .route("/api/calc/sweep", post(compute_sweep))
+        .route("/api/whatsapp/webhook", get(whatsapp_webhook_verify).post(whatsapp_webhook_receive))
         .layer(cors)
         .with_state(state)
 }

@@ -24,6 +24,7 @@ export interface UserPrefs {
   colorTheme?: ColorTheme;
   theme?: ThemeMode;
   language?: Language;
+  tourSeen?: boolean;
 }
 
 export function getDeviceColorTheme(): ColorTheme {
@@ -95,6 +96,7 @@ export function loadPrefs(): UserPrefs {
       colorTheme: data.colorTheme && COLOR_THEMES.includes(data.colorTheme) ? data.colorTheme : undefined,
       theme: data.theme && THEMES.includes(data.theme) ? data.theme : undefined,
       language: data.language === 'id' || data.language === 'en' ? data.language : undefined,
+      tourSeen: typeof data.tourSeen === 'boolean' ? data.tourSeen : undefined,
     };
   } catch {
     return fallback;

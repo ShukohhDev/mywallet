@@ -35,7 +35,9 @@ import {
 import { translate, getDeviceLanguage, setDeviceLanguage } from './lib/i18n';
 
 import {
+  ArrowUpIcon,
   BellIcon,
+  BulbIcon,
   CalcIcon,
   CheckIcon,
   LogoutIcon,
@@ -81,14 +83,16 @@ import { SavingsPanel } from './components/react/SavingsPanel';
 import { WishlistPanel } from './components/react/WishlistPanel';
 import { SeasonalPanel } from './components/react/SeasonalPanel';
 import { ReportCard } from './components/react/ReportCard';
-import { ThemePickerCard } from './components/react/ThemePickerCard';
 import { ReportIssueCard } from './components/react/ReportIssueCard';
-import { AccountSecurityCard } from './components/react/AccountSecurityCard';
-import { PwaInstallCard } from './components/react/PwaInstallCard';
 import { DataControls } from './components/react/DataControls';
-import { FaqPrivacyCard } from './components/react/FaqPrivacyCard';
 import { ActivityPanel } from './components/react/ActivityPanel';
 import { AdminPanel } from './components/react/AdminPanel';
+import { WhatsAppCard } from './components/react/WhatsAppCard';
+import { InfographicCard } from './components/react/InfographicCard';
+import { SettingsPanel } from './components/react/SettingsPanel';
+import { GuideTour } from './components/react/GuideTour';
+import { TOUR_STEPS_BY_PAGE } from './lib/tourSteps';
+import { loadLocalBg } from './lib/background';
 
 interface ToastState {
   text: string;
@@ -219,6 +223,9 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [notifOpen, setNotifOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [showBackTop, setShowBackTop] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
+  const [localBgUrl, setLocalBgUrl] = useState<string | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const quickRef = useRef(quick);
   quickRef.current = quick;
@@ -285,6 +292,7 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
     const onScroll = () => {
       const y = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
       setIsScrolled((prev) => (y >= 45 ? true : y <= 20 ? false : prev));
+      setShowBackTop(y >= 360);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
@@ -365,6 +373,36 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
 
   const { state, derived, saved, cloudStatus, lastSyncTime } = snapshot;
 
+  // Hydrate local fallback background if saved in IndexedDB
+  useEffect(() => {
+    if (state.backgroundUrl) {
+      setLocalBgUrl(null);
+      return;
+    }
+    let alive = true;
+    loadLocalBg(user)
+      .then((url) => {
+        if (alive && url) setLocalBgUrl(url);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [state.backgroundUrl, user]);
+
+  // Auto-open guided tour once for newly registered users after period is chosen
+  useEffect(() => {
+    if (import.meta.env?.MODE === 'test') return;
+    if (state.mode !== null && !loadPrefs().tourSeen && state.expenses.length === 0 && state.incomes.length === 0) {
+      setTourOpen(true);
+      savePrefs({ tourSeen: true });
+    }
+  }, [state.mode, state.expenses.length, state.incomes.length]);
+
+  const activeBgUrl = state.backgroundUrl || localBgUrl || '';
+  const activeBgDim = state.backgroundDim ?? 45;
+  const activeBgBlur = state.backgroundBlur ?? 4;
+
   const update = useCallback(
     (recipe: (prev: AppState) => AppState) => {
       store.update(recipe);
@@ -436,8 +474,12 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
     { id: 'nav-tabungan', label: translate('nav.tabungan', language) },
     { id: 'nav-laporan', label: translate('nav.laporan', language) },
     { id: 'nav-data', label: translate('nav.data', language) },
+    { id: 'nav-pengaturan', label: translate('nav.pengaturan', language) },
     ...(admin ? [{ id: 'nav-admin', label: translate('nav.admin', language) }] : []),
   ];
+
+  const activePageId = openPanel ?? 'nav-beranda';
+  const activeTourSteps = TOUR_STEPS_BY_PAGE[activePageId] ?? [];
 
   const unreadCount = notifications.filter((n) => !n.read).length;
   const isBerandaOpen = !openPanel || openPanel === 'nav-beranda';
@@ -456,7 +498,23 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
   );
 
   return (
-    <div className={`app${quick ? ' has-quick-open' : ''}${notifOpen ? ' has-notif-open' : ''}`}>
+    <div className={`app${quick ? ' has-quick-open' : ''}${notifOpen ? ' has-notif-open' : ''}${activeBgUrl ? ' has-custom-bg' : ''}`}>
+      {activeBgUrl && (
+        <div className="app-bg-layer" aria-hidden="true">
+          <div
+            className="app-bg-image"
+            style={{
+              backgroundImage: `url("${activeBgUrl.replace(/"/g, '\\"')}")`,
+              filter: activeBgBlur > 0 ? `blur(${activeBgBlur}px)` : undefined,
+              transform: activeBgBlur > 0 ? 'scale(1.04)' : undefined,
+            }}
+          />
+          <div
+            className="app-bg-scrim"
+            style={{ backgroundColor: `rgba(8, 12, 10, ${activeBgDim / 100})` }}
+          />
+        </div>
+      )}
       <header className={`topbar${quick && !isScrolled ? ' has-active-quick' : ''}${notifOpen ? ' has-active-notif' : ''}`}>
         <div className="topbar-row-primary">
           <div className="topbar-brand-wrap">
@@ -613,12 +671,30 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
         <SectionNav
           items={navItems}
           openId={openPanel ?? 'nav-beranda'}
-          onOpen={togglePanel}
+          onOpen={(id) => {
+            setTourOpen(false);
+            togglePanel(id);
+          }}
           isSticky={isScrolled}
           extraActions={isScrolled ? quickActionsNode('nav-quick') : undefined}
           lang={language}
         />
       </div>
+
+      {activeTourSteps.length > 0 && (
+        <div className="page-guide-bar">
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm btn-guide-hint"
+            id="btn-page-guide"
+            aria-expanded={tourOpen}
+            onClick={() => setTourOpen((v) => !v)}
+          >
+            <BulbIcon size={15} />
+            <span>{isEn ? 'Hint' : 'Petunjuk'}</span>
+          </button>
+        </div>
+      )}
 
       <main
         className={isBerandaOpen ? 'front beranda-front' : 'beranda-front'}
@@ -653,13 +729,13 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
                 lang={language}
               />
             </div>
-            <div id="slot-wallet-cards">
-              <WalletCards state={state} derived={derived} update={update} lang={language} />
-            </div>
           </div>
           <aside className="beranda-col-side">
             <div id="slot-total-aset">
               <TotalAsetCard state={state} lang={language} />
+            </div>
+            <div id="slot-wallet-cards">
+              <WalletCards state={state} derived={derived} update={update} lang={language} />
             </div>
             <div id="slot-insights">
               <InsightsPanel insights={buildInsights(state, derived, language)} lang={language} />
@@ -718,6 +794,9 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
         <div id="slot-shopping-list">
           <ShoppingListCard state={state} update={update} notify={notify} lang={language} />
         </div>
+        <div id="slot-whatsapp">
+          <WhatsAppCard state={state} update={update} notify={notify} lang={language} />
+        </div>
       </div>
 
       <div
@@ -754,11 +833,13 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
         <div id="slot-heatmap">
           <CalendarHeatmap state={state} update={update} lang={language} />
         </div>
-        <div id="slot-monthcompare">
-          <MonthCompare state={state} derived={derived} lang={language} />
-        </div>
-        <div id="slot-whatif">
-          <WhatIfPanel state={state} derived={derived} lang={language} />
+        <div className="split-grid-2">
+          <div id="slot-monthcompare">
+            <MonthCompare state={state} derived={derived} lang={language} />
+          </div>
+          <div id="slot-whatif">
+            <WhatIfPanel state={state} derived={derived} lang={language} />
+          </div>
         </div>
       </div>
 
@@ -797,6 +878,9 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
         <div id="slot-laporan-react">
           <LaporanSummaryBar state={state} lang={language} />
         </div>
+        <div id="slot-infographic">
+          <InfographicCard user={user} state={state} derived={derived} notify={notify} lang={language} />
+        </div>
         <div id="slot-report">
           <ReportCard state={state} notify={notify} lang={language} />
         </div>
@@ -805,32 +889,6 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
       <div id="nav-data" className={openPanel === 'nav-data' ? 'nav-section front' : 'nav-section'}>
         <div id="slot-data-react">
           <DataSummaryBar user={user} state={state} cloudStatus={cloudStatus} lang={language} />
-        </div>
-        <div id="slot-theme-picker">
-          <ThemePickerCard
-            colorTheme={state.colorTheme ?? 'emerald'}
-            themeMode={state.theme}
-            onColorThemeChange={(c: ColorTheme) => {
-              document.documentElement.dataset.colorTheme = c;
-              setDeviceColorTheme(c);
-              update((s) => ({ ...s, colorTheme: c }));
-            }}
-            onThemeModeChange={(m: ThemeMode) => {
-              document.documentElement.dataset.theme = m;
-              setDeviceTheme(m);
-              update((s) => ({ ...s, theme: m }));
-            }}
-            lang={language}
-          />
-        </div>
-        <div id="slot-report-issue">
-          <ReportIssueCard notify={notify} lang={language} />
-        </div>
-        <div id="slot-account-security">
-          <AccountSecurityCard username={user} notify={notify} lang={language} />
-        </div>
-        <div id="slot-pwa">
-          <PwaInstallCard notify={notify} lang={language} />
         </div>
         <div id="slot-data-controls">
           <DataControls
@@ -846,12 +904,38 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
             lang={language}
           />
         </div>
-        <div id="slot-faq">
-          <FaqPrivacyCard lang={language} />
+        <div className="split-grid-2">
+          <div id="slot-report-issue">
+            <ReportIssueCard notify={notify} lang={language} />
+          </div>
+          <div id="slot-activity">
+            <ActivityPanel state={state} lang={language} />
+          </div>
         </div>
-        <div id="slot-activity">
-          <ActivityPanel state={state} lang={language} />
-        </div>
+      </div>
+
+      <div
+        id="nav-pengaturan"
+        className={openPanel === 'nav-pengaturan' ? 'nav-section front' : 'nav-section'}
+      >
+        <SettingsPanel
+          user={user}
+          state={state}
+          cloudStatus={cloudStatus}
+          update={update}
+          notify={notify}
+          onColorThemeChange={(c: ColorTheme) => {
+            document.documentElement.dataset.colorTheme = c;
+            setDeviceColorTheme(c);
+            update((s) => ({ ...s, colorTheme: c }));
+          }}
+          onThemeModeChange={(m: ThemeMode) => {
+            document.documentElement.dataset.theme = m;
+            setDeviceTheme(m);
+            update((s) => ({ ...s, theme: m }));
+          }}
+          lang={language}
+        />
       </div>
 
       {admin && (
@@ -994,6 +1078,34 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
           </div>
         )}
       </div>
+
+      <GuideTour
+        steps={activeTourSteps}
+        open={tourOpen}
+        onClose={() => {
+          setTourOpen(false);
+          savePrefs({ tourSeen: true });
+        }}
+        lang={language}
+      />
+
+      {showBackTop && (
+        <button
+          type="button"
+          className="fab-back-top"
+          aria-label={isEn ? 'Back to top' : 'Kembali ke atas'}
+          title={isEn ? 'Back to top' : 'Kembali ke atas'}
+          onClick={() => {
+            try {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch {
+              // jsdom
+            }
+          }}
+        >
+          <ArrowUpIcon size={18} />
+        </button>
+      )}
 
       <button
         type="button"
