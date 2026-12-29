@@ -7435,7 +7435,7 @@ select option {
   position: relative;
   width: min(880px, 100%);
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   border-radius: 26px;
   overflow: hidden;
   background: var(--surface);
@@ -7445,13 +7445,19 @@ select option {
 
 .auth-curtain {
   position: relative;
+  z-index: 2;
   background: var(--accent);
   color: var(--on-accent, #ffffff);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 36px 52px 36px 32px;
-  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), padding 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.auth-curtain-shell.is-register .auth-curtain {
+  padding: 36px 32px 36px 52px;
+  transform: translateX(100%);
 }
 
 .auth-curtain-panel {
@@ -7492,7 +7498,15 @@ select option {
   pointer-events: none;
 }
 
+.auth-curtain-shell.is-register .auth-curtain-wave {
+  right: auto;
+  left: -1px;
+  transform: scaleX(1);
+}
+
 .auth-card-curtain {
+  position: relative;
+  z-index: 1;
   border: none !important;
   box-shadow: none !important;
   border-radius: 0 !important;
@@ -7502,12 +7516,8 @@ select option {
   transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.auth-curtain-shell.is-register .auth-curtain {
-  transform: translateX(108%);
-}
-
 .auth-curtain-shell.is-register .auth-card-curtain {
-  transform: translateX(-85%);
+  transform: translateX(-100%);
 }
 
 .auth-logo-mobile-only {
