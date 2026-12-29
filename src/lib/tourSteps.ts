@@ -23,6 +23,13 @@ export const TOUR_STEPS_BY_PAGE: Record<string, TourStep[]> = {
       bodyEn: 'Enter your weekly or monthly allowance. Choose Auto mode or fill each pocket yourself in Manual mode.',
     },
     {
+      selector: '#slot-challenge',
+      titleId: 'Tantangan Hemat',
+      bodyId: 'Di bawah Total Aset ada misi hemat buat kamu! Usahakan belanjamu di bawah 80% biar dapat streak.',
+      titleEn: 'Savings Challenge',
+      bodyEn: 'Right below Total Assets is your saving mission! Keep spending under 80% to build a streak.',
+    },
+    {
       selector: '#slot-wallet-cards',
       titleId: 'Kartu Saku',
       bodyId: 'Setiap kategori punya kartu sendiri di kanan supaya kamu tahu mana yang masih aman dan mana yang hampir habis.',
@@ -103,11 +110,11 @@ export const TOUR_STEPS_BY_PAGE: Record<string, TourStep[]> = {
   ],
   'nav-laporan': [
     {
-      selector: '#slot-infographic',
-      titleId: 'Infografis Rangkuman',
-      bodyId: 'Buat gambar rangkuman keuangan yang keren sesuai tema akunmu. Tinggal klik Unduh PNG!',
-      titleEn: 'Summary Infographic',
-      bodyEn: 'Create a neat visual summary image matching your theme. Just click Download PNG!',
+      selector: '#slot-laporan-react',
+      titleId: 'Ringkasan & Infografis',
+      bodyId: 'Klik tombol Infografis di kanan untuk mengunduh gambar rangkuman lengkap (lingkaran, batang, & skor)!',
+      titleEn: 'Summary & Infographic',
+      bodyEn: 'Click Infographic on the right to download your visual summary image (donut, bar chart & score)!',
     },
     {
       selector: '#slot-report',
@@ -142,11 +149,11 @@ export const TOUR_STEPS_BY_PAGE: Record<string, TourStep[]> = {
   ],
   'nav-pengaturan': [
     {
-      selector: '#slot-settings-bg',
-      titleId: 'Pilih Background',
-      bodyId: 'Unggah fotomu sendiri buat jadi latar website. Atur juga blur dan gelapnya biar tulisan tetap jelas.',
-      titleEn: 'Choose Background',
-      bodyEn: 'Upload your own photo as the website background and adjust blur and dim sliders.',
+      selector: '#slot-account-security',
+      titleId: 'Keamanan Akun',
+      bodyId: 'Di kanan Info Akun, kamu bisa ganti kata sandi kapan saja supaya akunmu tetap aman.',
+      titleEn: 'Account Security',
+      bodyEn: 'Right beside Account Info, update your password anytime to keep your account safe.',
     },
     {
       selector: '#slot-theme-picker',
@@ -156,11 +163,11 @@ export const TOUR_STEPS_BY_PAGE: Record<string, TourStep[]> = {
       bodyEn: 'Pick your favorite color palette and light or dark mode.',
     },
     {
-      selector: '#slot-account-security',
-      titleId: 'Ubah Kata Sandi',
-      bodyId: 'Ganti kata sandi akunmu kapan saja supaya tetap aman.',
-      titleEn: 'Change Password',
-      bodyEn: 'Update your account password anytime to keep it safe.',
+      selector: '#slot-settings-bg',
+      titleId: 'Pilih Background',
+      bodyId: 'Unggah fotomu sendiri buat jadi latar website. Atur juga blur dan gelapnya biar tulisan tetap jelas.',
+      titleEn: 'Choose Background',
+      bodyEn: 'Upload your own photo as the website background and adjust blur and dim sliders.',
     },
   ],
   'nav-admin': [

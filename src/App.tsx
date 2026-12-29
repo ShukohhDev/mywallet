@@ -88,7 +88,6 @@ import { DataControls } from './components/react/DataControls';
 import { ActivityPanel } from './components/react/ActivityPanel';
 import { AdminPanel } from './components/react/AdminPanel';
 import { WhatsAppCard } from './components/react/WhatsAppCard';
-import { InfographicCard } from './components/react/InfographicCard';
 import { SettingsPanel } from './components/react/SettingsPanel';
 import { GuideTour } from './components/react/GuideTour';
 import { TOUR_STEPS_BY_PAGE } from './lib/tourSteps';
@@ -333,6 +332,17 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
     };
     document.addEventListener('mousedown', onGlobalMouseDown);
 
+    // Soft-glass spotlight glow following cursor across cards (desktop mouse only)
+    const onCardPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      const card = (event.target as HTMLElement | null)?.closest?.('.card, .bento-card') as HTMLElement | null;
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${Math.round(event.clientX - rect.left)}px`);
+      card.style.setProperty('--my', `${Math.round(event.clientY - rect.top)}px`);
+    };
+    document.addEventListener('pointermove', onCardPointerMove, { passive: true });
+
     let lastTouch = Date.now();
     const onUserActivity = () => {
       const now = Date.now();
@@ -362,6 +372,7 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('keydown', onGlobalKeyDown);
       document.removeEventListener('mousedown', onGlobalMouseDown);
+      document.removeEventListener('pointermove', onCardPointerMove);
       window.removeEventListener('click', onUserActivity);
       window.removeEventListener('keydown', onUserActivity);
       window.removeEventListener('touchstart', onUserActivity);
@@ -567,14 +578,14 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
 
             <button
               type="button"
-              className="btn-lang-toggle"
+              className={`btn-lang-toggle${language === 'en' ? ' is-en' : ''}`}
               id="btn-lang-toggle"
               aria-label={language === 'id' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia'}
               title={language === 'id' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia'}
               onClick={() => handleSetLanguage(language === 'id' ? 'en' : 'id')}
             >
+              <span className="lang-slider" aria-hidden="true" />
               <span className={`lang-choice${language === 'id' ? ' lang-active' : ''}`}>ID</span>
-              <span className="lang-sep">|</span>
               <span className={`lang-choice${language === 'en' ? ' lang-active' : ''}`}>EN</span>
             </button>
 
@@ -588,9 +599,26 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
                   ? translate('topbar.themeLight', language)
                   : translate('topbar.themeDark', language)
               }
-              onClick={() =>
-                update((s) => ({ ...s, theme: s.theme === 'dark' ? 'light' : 'dark' }))
-              }
+              onClick={(e) => {
+                const nextTheme: ThemeMode = state.theme === 'dark' ? 'light' : 'dark';
+                const root = document.documentElement;
+                root.style.setProperty('--vt-x', `${Math.round(e.clientX)}px`);
+                root.style.setProperty('--vt-y', `${Math.round(e.clientY)}px`);
+                const apply = () => {
+                  root.dataset.theme = nextTheme;
+                  setDeviceTheme(nextTheme);
+                  update((s) => ({ ...s, theme: nextTheme }));
+                };
+                const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+                const doc = document as Document & {
+                  startViewTransition?: (cb: () => void) => void;
+                };
+                if (!reduced && typeof doc.startViewTransition === 'function') {
+                  doc.startViewTransition(() => flushSync(apply));
+                } else {
+                  apply();
+                }
+              }}
             >
               {state.theme === 'dark' ? <SunIcon /> : <MoonIcon />}
             </button>
@@ -714,11 +742,22 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
         <div id="slot-alerts">
           <AlertsPanel alerts={buildAlerts(state, derived, language)} lang={language} />
         </div>
-        <div className="beranda-grid">
-          <div className="beranda-col-main">
+        <div className="beranda-rows">
+          <div className="beranda-pair">
             <div id="slot-week-card">
               <WeekCard state={state} derived={derived} notify={notify} lang={language} />
             </div>
+            <div className="beranda-pair-stack">
+              <div id="slot-total-aset">
+                <TotalAsetCard state={state} lang={language} />
+              </div>
+              <div id="slot-challenge">
+                <ChallengeCard state={state} derived={derived} lang={language} />
+              </div>
+            </div>
+          </div>
+
+          <div className="beranda-pair">
             <div id="slot-allowance-card">
               <AllowanceCard
                 state={state}
@@ -729,24 +768,21 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
                 lang={language}
               />
             </div>
+            <aside className="beranda-col-side">
+              <div id="slot-wallet-cards">
+                <WalletCards state={state} derived={derived} update={update} lang={language} />
+              </div>
+            </aside>
           </div>
-          <aside className="beranda-col-side">
-            <div id="slot-total-aset">
-              <TotalAsetCard state={state} lang={language} />
-            </div>
-            <div id="slot-wallet-cards">
-              <WalletCards state={state} derived={derived} update={update} lang={language} />
-            </div>
+
+          <div className="split-grid-2">
             <div id="slot-insights">
               <InsightsPanel insights={buildInsights(state, derived, language)} lang={language} />
-            </div>
-            <div id="slot-challenge">
-              <ChallengeCard state={state} derived={derived} lang={language} />
             </div>
             <div id="slot-tips">
               <TipsPanel tips={buildTips(state, derived, language)} lang={language} />
             </div>
-          </aside>
+          </div>
         </div>
       </main>
 
@@ -791,11 +827,13 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
             <IncomePanel state={state} update={update} notify={notify} lang={language} />
           </div>
         </div>
-        <div id="slot-shopping-list">
-          <ShoppingListCard state={state} update={update} notify={notify} lang={language} />
-        </div>
-        <div id="slot-whatsapp">
-          <WhatsAppCard state={state} update={update} notify={notify} lang={language} />
+        <div className="split-grid-2 catat-bottom-grid">
+          <div id="slot-whatsapp">
+            <WhatsAppCard state={state} update={update} notify={notify} lang={language} />
+          </div>
+          <div id="slot-shopping-list">
+            <ShoppingListCard state={state} update={update} notify={notify} lang={language} />
+          </div>
         </div>
       </div>
 
@@ -876,10 +914,13 @@ function AppShell({ user, onLogout }: { user: string; onLogout: () => void }) {
         className={openPanel === 'nav-laporan' ? 'nav-section front' : 'nav-section'}
       >
         <div id="slot-laporan-react">
-          <LaporanSummaryBar state={state} lang={language} />
-        </div>
-        <div id="slot-infographic">
-          <InfographicCard user={user} state={state} derived={derived} notify={notify} lang={language} />
+          <LaporanSummaryBar
+            user={user}
+            state={state}
+            derived={derived}
+            notify={notify}
+            lang={language}
+          />
         </div>
         <div id="slot-report">
           <ReportCard state={state} notify={notify} lang={language} />

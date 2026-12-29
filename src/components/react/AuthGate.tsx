@@ -186,18 +186,32 @@ export function AuthGate({ onAuthed }: { onAuthed: (username: string) => void })
                   ? isEn ? 'Switch to light mode' : 'Ganti ke mode terang'
                   : isEn ? 'Switch to dark mode' : 'Ganti ke mode gelap'
               }
-              onClick={() => {
+              onClick={(e) => {
                 const next: ThemeMode = currentTheme === 'dark' ? 'light' : 'dark';
-                setCurrentTheme(next);
-                setDeviceTheme(next);
-                document.documentElement.dataset.theme = next;
+                const root = document.documentElement;
+                root.style.setProperty('--vt-x', `${Math.round(e.clientX)}px`);
+                root.style.setProperty('--vt-y', `${Math.round(e.clientY)}px`);
+                const apply = () => {
+                  setCurrentTheme(next);
+                  setDeviceTheme(next);
+                  root.dataset.theme = next;
+                };
+                const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+                const doc = document as Document & {
+                  startViewTransition?: (cb: () => void) => void;
+                };
+                if (!reduced && typeof doc.startViewTransition === 'function') {
+                  doc.startViewTransition(apply);
+                } else {
+                  apply();
+                }
               }}
             >
               {currentTheme === 'dark' ? <SunIcon /> : <MoonIcon />}
             </button>
             <button
               type="button"
-              className="btn-lang-toggle"
+              className={`btn-lang-toggle${lang === 'en' ? ' is-en' : ''}`}
               aria-label={isEn ? 'Switch to English' : 'Ganti ke Bahasa Indonesia'}
               title={isEn ? 'Switch to English' : 'Ganti ke Bahasa Indonesia'}
               onClick={() => {
@@ -207,8 +221,8 @@ export function AuthGate({ onAuthed }: { onAuthed: (username: string) => void })
                 savePrefs({ language: next });
               }}
             >
+              <span className="lang-slider" aria-hidden="true" />
               <span className={`lang-choice${lang === 'id' ? ' lang-active' : ''}`}>ID</span>
-              <span className="lang-sep">|</span>
               <span className={`lang-choice${lang === 'en' ? ' lang-active' : ''}`}>EN</span>
             </button>
           </div>

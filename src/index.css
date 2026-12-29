@@ -7507,6 +7507,7 @@ select option {
 .auth-card-curtain {
   position: relative;
   z-index: 1;
+  animation: none !important;
   border: none !important;
   box-shadow: none !important;
   border-radius: 0 !important;
@@ -7551,5 +7552,779 @@ select option {
   .mini-cal .mini-day,
   .cal .cal-cell {
     transition: none !important;
+  }
+}
+
+
+/* =========================================================
+   SOFT GLASS UI v2 — TACTILE BUTTONS, SLIDERS, CALENDAR,
+   FROSTED SURFACES & CURSOR SPOTLIGHT (Theme-Synced)
+   ========================================================= */
+
+/* 1. Frosted Soft-Glass Cards with Cursor Spotlight
+   NOTE: Never set position:relative on .notif-dropdown or .quick-pop (they are position:fixed overlays). */
+.card:not(.notif-dropdown):not(.quick-pop),
+.bento-card {
+  position: relative;
+}
+
+.card,
+.bento-card {
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(18px) saturate(1.18);
+  -webkit-backdrop-filter: blur(18px) saturate(1.18);
+  border: 1px solid color-mix(in srgb, var(--border-2) 72%, rgba(255, 255, 255, 0.35));
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.08),
+    0 1px 2px rgba(0, 0, 0, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.24s ease;
+}
+
+.notif-dropdown {
+  position: fixed !important;
+  z-index: 9999 !important;
+}
+
+.quick-pop {
+  position: fixed !important;
+  z-index: 10001 !important;
+}
+
+[data-theme='dark'] .card,
+[data-theme='dark'] .bento-card {
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  border-color: color-mix(in srgb, var(--border-2) 75%, rgba(255, 255, 255, 0.08));
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.card::before,
+.bento-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent) 16%, transparent),
+    transparent 62%
+  );
+  transition: opacity 0.28s ease;
+}
+
+.card:hover::before,
+.bento-card:hover::before {
+  opacity: 1;
+}
+
+.card:hover,
+.bento-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border-2));
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.12),
+    0 0 0 1px var(--accent-soft),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+/* 2. Soft Glass Tactile Pill Buttons (skip quick-action & mode-tab chips so their semantic colors stay crisp) */
+.btn:not(.btn-quick-expense):not(.btn-quick-income):not(.btn-ghost):not(.btn-secondary):not(.btn-danger):not(.btn-guide-hint):not(.btn-wa-open):not(.alloc-mode-btn) {
+  border-radius: 999px;
+  font-weight: 600;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 88%, white) 0%,
+    var(--accent) 100%
+  );
+  color: var(--on-accent, #FFFFFF);
+  border: 1px solid color-mix(in srgb, var(--accent) 80%, rgba(255, 255, 255, 0.3));
+  box-shadow:
+    0 6px 16px var(--accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.18s ease, background 0.2s ease;
+}
+
+.btn {
+  border-radius: 999px;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.btn-quick-expense {
+  background: var(--danger-soft) !important;
+  color: var(--danger) !important;
+  border: 1px solid color-mix(in srgb, var(--danger) 50%, transparent) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+
+.btn-quick-expense:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 20%, transparent) !important;
+  border-color: var(--danger) !important;
+}
+
+.btn-quick-income {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+
+.btn-quick-income:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 22%, transparent) !important;
+  border-color: var(--accent) !important;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  filter: brightness(1.04);
+  box-shadow:
+    0 10px 22px var(--accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.95);
+  box-shadow:
+    0 2px 8px var(--accent-glow),
+    inset 0 2px 4px rgba(0, 0, 0, 0.16);
+}
+
+.btn-ghost,
+.btn-secondary {
+  background: color-mix(in srgb, var(--surface-2) 86%, transparent);
+  color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--border-2) 80%, rgba(255, 255, 255, 0.25));
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+[data-theme='dark'] .btn-ghost,
+[data-theme='dark'] .btn-secondary {
+  background: color-mix(in srgb, var(--surface-2) 78%, transparent);
+  border-color: color-mix(in srgb, var(--border-2) 85%, rgba(255, 255, 255, 0.1));
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.btn-ghost:hover:not(:disabled),
+.btn-secondary:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-danger {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--danger) 88%, white) 0%, var(--danger) 100%);
+  color: #FFFFFF;
+  border-color: var(--danger);
+  box-shadow:
+    0 6px 16px var(--danger-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+[data-theme='dark'] .btn-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+[data-theme='dark'] .btn-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 24%, transparent);
+  border-color: var(--danger);
+  color: #FFE4E6;
+}
+
+/* 3. Recessed Soft Glass Inputs & Segmented Pill Toggles */
+.input,
+select.input,
+textarea.input {
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface-2) 85%, transparent);
+  border: 1px solid var(--border-2);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.06);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+[data-theme='dark'] .input,
+[data-theme='dark'] select.input,
+[data-theme='dark'] textarea.input {
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+
+.input:focus,
+select.input:focus,
+textarea.input:focus {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--accent-soft), inset 0 1px 2px rgba(0, 0, 0, 0.04);
+  outline: none;
+}
+
+/* Segmented slide-style pills (Masuk/Daftar & Otomatis/Manual & Catat Switch) */
+.auth-modes,
+.alloc-mode-toggle,
+.catat-mobile-switch {
+  border-radius: 999px !important;
+  padding: 4px !important;
+  background: color-mix(in srgb, var(--surface-2) 90%, transparent) !important;
+  border: 1px solid var(--border-2) !important;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.auth-modes .chip,
+.alloc-mode-btn,
+.catat-switch-btn {
+  border-radius: 999px !important;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease, color 0.18s ease, box-shadow 0.22s ease !important;
+}
+
+.auth-modes .chip.chip-on,
+.alloc-mode-btn.alloc-mode-active,
+.catat-switch-btn.active {
+  background: var(--surface) !important;
+  color: var(--accent) !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border-2)) !important;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+}
+
+/* 4. Soft Glass Range Sliders (Background Dim & Blur) */
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-3) 90%, transparent);
+  border: 1px solid var(--border-2);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+}
+
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FFFFFF 0%, color-mix(in srgb, var(--surface-2) 85%, white) 100%);
+  border: 2px solid var(--accent);
+  box-shadow:
+    0 4px 10px var(--accent-glow),
+    0 1px 2px rgba(0, 0, 0, 0.18);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+}
+
+input[type='range']::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  box-shadow:
+    0 6px 14px var(--accent-glow),
+    0 0 0 4px var(--accent-soft);
+}
+
+input[type='range']::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 2px solid var(--accent);
+  box-shadow: 0 4px 10px var(--accent-glow);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 5. Soft Glass Calendar Tray & Circular Active Day Badges */
+.mini-cal,
+.cal {
+  padding: 12px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--surface-2) 72%, transparent);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.05);
+}
+
+.mini-cal .mini-day {
+  border-radius: 999px !important;
+  font-weight: 600;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+.mini-cal .mini-day.mini-day-on,
+.cal .cal-cell.cal-selected {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 85%, white), var(--accent)) !important;
+  color: var(--on-accent, #FFFFFF) !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 5px 14px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+  transform: scale(1.04);
+}
+
+.cal .cal-cell.cal-today {
+  border: 2px solid var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* 6. Soft Glass Floating Topbar & Dynamic Island Toast
+   NOTE: Never set backdrop-filter/filter/transform on .topbar because it creates
+   a containing block that traps position:fixed children (.quick-pop, .notif-pop). */
+.topbar {
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid color-mix(in srgb, var(--border-2) 75%, rgba(255, 255, 255, 0.25));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Circular reveal View Transition for Dark/Light theme switching */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: theme-circle-reveal 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Smooth sliding pill language toggle (ID / EN) */
+.btn-lang-toggle {
+  position: relative !important;
+  display: inline-grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  align-items: center !important;
+  gap: 0 !important;
+  padding: 3px !important;
+  min-width: 72px !important;
+  height: 34px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--border-2) !important;
+  background: color-mix(in srgb, var(--surface-2) 92%, transparent) !important;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1) !important;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.btn-lang-toggle:hover {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft), inset 0 2px 5px rgba(0, 0, 0, 0.08) !important;
+}
+
+.btn-lang-toggle:active {
+  transform: scale(0.95);
+}
+
+.btn-lang-toggle .lang-slider {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  height: calc(100% - 6px);
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 3px 10px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transform: translateX(0%);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.btn-lang-toggle.is-en .lang-slider {
+  transform: translateX(100%);
+}
+
+.btn-lang-toggle .lang-choice {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  background: transparent !important;
+  transform: none !important;
+  transition: color 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-lang-toggle .lang-choice.lang-active {
+  color: var(--on-accent, #FFFFFF) !important;
+  background: transparent !important;
+}
+
+@keyframes theme-circle-reveal {
+  from {
+    clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+  to {
+    clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+}
+
+.toast {
+  background: color-mix(in srgb, #0b1110 88%, var(--accent) 12%) !important;
+  color: #FFFFFF !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36), 0 0 0 1px var(--accent-soft) !important;
+  animation: island-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+@keyframes island-pop {
+  0% { opacity: 0; transform: translate(-50%, 16px) scale(0.9); }
+  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .bento-card,
+  .card::before,
+  .bento-card::before,
+  .btn,
+  .mini-cal .mini-day,
+  .cal .cal-cell,
+  input[type='range']::-webkit-slider-thumb {
+    transition: none !important;
+  }
+}
+
+
+/* Infographic Charts Preview (Donut, 7-Day Bar, Cashflow Comparison) */
+.infographic-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0 16px 14px;
+}
+
+@media (max-width: 720px) {
+  .infographic-charts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.infographic-chart-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.infographic-chart-title {
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.infographic-donut-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.infographic-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+}
+
+.infographic-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.infographic-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.infographic-legend-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+
+.infographic-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  height: 112px;
+  align-items: end;
+}
+
+.infographic-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  height: 100%;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.infographic-bar-track {
+  width: 100%;
+  flex: 1;
+  border-radius: 999px;
+  background: var(--surface-2);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.infographic-bar-fill {
+  width: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: height 0.3s ease;
+}
+
+.infographic-bar-fill.is-today {
+  background: #FFD447;
+}
+
+.infographic-flow-box {
+  margin: 0 16px 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.infographic-flow-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.infographic-flow-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.infographic-flow-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+
+/* =========================================================
+   SYMMETRY PASS — EQUAL-HEIGHT PAIRED PANELS ON EVERY PAGE
+   ========================================================= */
+
+.split-grid-2,
+.tabungan-split-grid,
+.catat-split-grid,
+.bento-grid-2 {
+  align-items: stretch !important;
+}
+
+.split-grid-2 > *,
+.tabungan-split-grid > *,
+.catat-split-grid > *,
+.bento-grid-2 > * {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+}
+
+.split-grid-2 > .card,
+.split-grid-2 > div > .card,
+.tabungan-split-grid > .card,
+.tabungan-split-grid > div > .card,
+.catat-split-grid > .card,
+.catat-split-grid > div > .card,
+.bento-grid-2 > .bento-card {
+  flex: 1 1 auto;
+  height: 100%;
+  margin: 0;
+}
+
+.split-grid-2 > div > .card + .card,
+.tabungan-split-grid > div > .card + .card,
+.catat-split-grid > div > .card + .card {
+  margin-top: 20px;
+}
+
+/* Keep Beranda two columns balanced top-aligned without awkward mid-column gaps */
+.beranda-grid {
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .split-grid-2 > *,
+  .tabungan-split-grid > *,
+  .catat-split-grid > *,
+  .bento-grid-2 > * {
+    height: auto;
+  }
+
+  .split-grid-2 > .card,
+  .split-grid-2 > div > .card,
+  .tabungan-split-grid > .card,
+  .tabungan-split-grid > div > .card,
+  .catat-split-grid > .card,
+  .catat-split-grid > div > .card,
+  .bento-grid-2 > .bento-card {
+    height: auto;
+  }
+}
+
+
+/* Beranda matched horizontal row pairs (exact top & bottom alignment) */
+.beranda-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+.beranda-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.beranda-pair > *,
+.beranda-pair .beranda-col-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+}
+
+.beranda-pair > div > .card,
+.beranda-pair .beranda-col-side > div > .card,
+.beranda-pair .beranda-col-side > div {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.beranda-pair-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  height: 100%;
+}
+
+.beranda-pair-stack > div {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.beranda-pair-stack > div > .card {
+  flex: 1 1 auto;
+  height: 100%;
+}
+
+/* Kewajiban split grid equal height + full-width MiniCalendar inside both forms */
+.obligations-split-grid {
+  align-items: stretch !important;
+}
+
+.obligations-split-grid > .ob-column {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.obligations-split-grid .ob-form {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+
+.obligations-split-grid .ob-form .field:has(.mini-cal) {
+  flex: 1 1 100%;
+  width: 100%;
+}
+
+.obligations-split-grid .ob-form .btn-add-bill,
+.obligations-split-grid .ob-form .btn-add-debt {
+  margin-left: auto;
+}
+
+.obligations-split-grid .mini-cal {
+  width: 100%;
+  display: grid !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.obligations-split-grid .mini-cal .mini-day {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Catat bottom pair: WhatsApp (left) | Shopping List (right) */
+.catat-bottom-grid {
+  margin-top: 20px;
+}
+
+.catat-bottom-grid .card-head {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.catat-bottom-grid .wa-card .inline-form {
+  flex-wrap: wrap;
+}
+
+.catat-bottom-grid .wa-card .inline-form .input {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+@media (max-width: 860px) {
+  .beranda-pair {
+    grid-template-columns: 1fr;
+  }
+
+  .beranda-pair > *,
+  .beranda-pair .beranda-col-side,
+  .beranda-pair > div > .card,
+  .beranda-pair-stack > div > .card,
+  .obligations-split-grid > .ob-column {
+    height: auto;
   }
 }

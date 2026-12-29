@@ -1,14 +1,20 @@
 import type { AppState, Language } from '../../types/finance';
+import type { DerivedState } from '../../lib/derive';
+import type { NotifyFn } from '../../types/ui';
 import { buildReport } from '../../lib/report';
 import { formatIDR, monthKey, todayISO } from '../../lib/money';
+import { InfographicButton } from './InfographicCard';
 import '../../styles/beranda-modern.css';
 
 export interface LaporanSummaryBarProps {
+  user?: string;
   state: AppState;
+  derived?: DerivedState;
+  notify?: NotifyFn;
   lang: Language;
 }
 
-export function LaporanSummaryBar({ state, lang }: LaporanSummaryBarProps) {
+export function LaporanSummaryBar({ user, state, derived, notify, lang }: LaporanSummaryBarProps) {
   const isEn = lang === 'en';
   const currentMonth = monthKey(todayISO());
   const report = buildReport(state, currentMonth);
@@ -33,6 +39,17 @@ export function LaporanSummaryBar({ state, lang }: LaporanSummaryBarProps) {
               : 'Pantau ringkasan pemasukan, pengeluaran, dan selisih bersih bulan ini siap salin atau cetak.'}
           </p>
         </div>
+        {derived && (
+          <div className="bento-hero-actions">
+            <InfographicButton
+              user={user || 'user'}
+              state={state}
+              derived={derived}
+              notify={notify}
+              lang={lang}
+            />
+          </div>
+        )}
       </header>
 
       <div className="bento-grid-2">
