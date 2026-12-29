@@ -6778,7 +6778,7 @@ select option {
   margin-top: 0 !important;
   padding: 10px 22px;
   border-radius: 999px;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .auth-cta-dock .auth-submit.is-shy {

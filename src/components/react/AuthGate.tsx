@@ -61,7 +61,7 @@ export function AuthGate({ onAuthed }: { onAuthed: (username: string) => void })
     if (formReady || busy || authedSuccess) return;
     if (e.pointerType !== 'mouse' || prefersReducedMotion()) return;
     const now = Date.now();
-    if (now - lastDodgeRef.current < 380) return;
+    if (now - lastDodgeRef.current < 250) return;
     const dock = dockRef.current;
     const btn = btnRef.current;
     if (!dock || !btn) return;
