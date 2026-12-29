@@ -2155,8 +2155,10 @@ select option {
   }
 
   .calc-pop {
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
     right: 16px;
+    width: min(320px, calc(100vw - 32px));
+    max-height: calc(100vh - 96px - env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -3376,54 +3378,209 @@ select option {
    CALCULATOR
    ========================================================= */
 
-.calc-display {
-  background: var(--surface-3);
-  border: 1px solid var(--border);
+.calc {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.calc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.calc-head-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.calc-head-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.calc-head-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.calc-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.calc-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.calc-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  padding: 18px 16px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+}
+
+.calc-close-btn:hover {
+  color: var(--text);
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+.calc-display {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  gap: 2px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
   text-align: right;
+  font-variant-numeric: tabular-nums;
+  min-height: 74px;
+  overflow-wrap: anywhere;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  color: var(--text);
+}
+
+.calc-display-expr {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.calc-display-value {
   font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  min-height: 65px;
-  overflow-wrap: anywhere;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  line-height: 1.15;
+  width: 100%;
+}
+
+.calc-display-error .calc-display-value {
+  font-size: 16px;
+  color: var(--danger);
 }
 
 .calc-keys {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 12px;
 }
 
 .calc-key {
-  padding: 14px 0;
+  height: 46px;
+  padding: 0;
   border: 1px solid var(--border);
   background: var(--surface-2);
-  border-radius: var(--radius-sm);
+  color: var(--text);
+  border-radius: 10px;
   cursor: pointer;
   font-size: 16px;
-  font-weight: 500;
-  transition: all var(--t-fast);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--t-fast), border-color var(--t-fast), transform var(--t-fast), color var(--t-fast);
 }
 
 .calc-key:hover {
   background: var(--surface-3);
   border-color: var(--border-2);
-  transform: scale(1.04);
+  transform: translateY(-1px);
 }
 
-.calc-key:active { transform: scale(0.96); }
+.calc-key:active { transform: scale(0.95); }
 .calc-key:nth-child(17) { grid-column: span 2; }
 
 .calc-op {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 26%, var(--border));
   color: var(--accent);
   font-weight: 700;
 }
 
-.calc-clear { color: var(--danger); font-weight: 700; }
+.calc-op:hover {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  border-color: var(--accent);
+}
+
+.calc-eq {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.calc-eq:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.calc-clear {
+  background: var(--danger-soft);
+  border-color: color-mix(in srgb, var(--danger) 24%, var(--border));
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.calc-clear:hover {
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+  border-color: var(--danger);
+}
+
+.calc-pop {
+  position: fixed;
+  right: 24px;
+  bottom: 84px;
+  z-index: 120;
+  width: min(320px, calc(100vw - 32px));
+  max-height: calc(100vh - 108px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  border: 1px solid var(--border-2);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: var(--shadow-xl), 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
+  animation: pop-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.calc-pop .card {
+  box-shadow: var(--shadow-xl);
+}
 
 /* =========================================================
    FLOATING BUTTONS (FAB)
@@ -3463,19 +3620,6 @@ select option {
   bottom: auto !important;
   right: auto !important;
   box-shadow: none !important;
-}
-
-.calc-pop {
-  position: fixed;
-  right: 24px;
-  bottom: 84px;
-  z-index: 55;
-  width: min(300px, calc(100vw - 32px));
-  animation: pop-in 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-
-.calc-pop .card {
-  box-shadow: var(--shadow-xl);
 }
 
 
@@ -4539,7 +4683,38 @@ select option {
    REVERSE / WHATIF / TABS
    ========================================================= */
 
-.calc-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+.calc-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.calc-tabs .btn {
+  width: 100%;
+  justify-content: center;
+  border-radius: 7px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.calc-tabs .btn:hover {
+  color: var(--text);
+  background: var(--surface-3);
+}
+
+.calc-tabs .btn.btn-active {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: var(--shadow-xs);
+}
+
 .reverse .field { margin-bottom: 10px; }
 
 /* =========================================================

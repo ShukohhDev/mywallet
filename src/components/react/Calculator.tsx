@@ -4,6 +4,7 @@ import { reversePlan } from '../../lib/reverse';
 import { formatIDR } from '../../lib/money';
 import { roundTo500 } from '../../lib/allocation';
 import { MoneyInput } from './ui/MoneyInput';
+import { CalcIcon, CloseIcon } from './icons';
 
 const KEYS = [
   ['C', '±', '%', '÷'],
@@ -19,7 +20,7 @@ export interface CalculatorProps {
   lang?: Language;
 }
 
-export function Calculator({ onUseNumber, lang = 'id' }: CalculatorProps) {
+export function Calculator({ onUseNumber, onClose, lang = 'id' }: CalculatorProps) {
   const isEn = lang === 'en';
   const [display, setDisplay] = useState('0');
   const [accumulator, setAccumulator] = useState<number | null>(null);
@@ -29,6 +30,8 @@ export function Calculator({ onUseNumber, lang = 'id' }: CalculatorProps) {
   const [revTarget, setRevTarget] = useState(0);
   const [revSaved, setRevSaved] = useState(0);
   const [revMonths, setRevMonths] = useState(12);
+
+  const isError = display.includes('bagi') || display.includes('divide');
 
   function compute(a: number, b: number, op: string): number {
     if (op === '+') return a + b;
@@ -45,7 +48,7 @@ export function Calculator({ onUseNumber, lang = 'id' }: CalculatorProps) {
   }
 
   function press(key: string) {
-    const current = Number(display.replace(',', '.')) || 0;
+    const current = isError ? 0 : Number(display.replace(',', '.')) || 0;
 
     if (key === 'C') {
       setDisplay('0');
@@ -55,16 +58,18 @@ export function Calculator({ onUseNumber, lang = 'id' }: CalculatorProps) {
       return;
     }
     if (key === '±') {
+      if (isError) return;
       setDisplay(display.startsWith('-') ? display.slice(1) : display === '0' ? display : `-${display}`);
       return;
     }
     if (key === '%') {
+      if (isError) return;
       setDisplay(show(current / 100));
       setFresh(true);
       return;
     }
     if (key === ',') {
-      if (fresh) {
+      if (fresh || isError) {
         setDisplay('0,');
         setFresh(false);
       } else if (!display.includes(',')) {
@@ -73,6 +78,13 @@ export function Calculator({ onUseNumber, lang = 'id' }: CalculatorProps) {
       return;
     }
     if (['+', '−', '×', '÷'].includes(key)) {
+      if (isError) {
+        setAccumulator(0);
+        setPending(key);
+        setDisplay('0');
+        setFresh(true);
+        return;
+      }
       let value = current;
       if (pending !== null && accumulator !== null && !fresh) {
         value = compute(accumulator, current, pending);
@@ -94,31 +106,46 @@ export function Calculator({ onUseNumber, lang = 'id' }: CalculatorProps) {
       return;
     }
 
-    setDisplay(
-      fresh || display === '0' || display.includes('bagi') || display.includes('divide')
-        ? key
-        : `${display}${key}`,
-    );
+    setDisplay(fresh || display === '0' || isError ? key : `${display}${key}`);
     setFresh(false);
   }
 
-  const current = Number(display.replace(',', '.')) || 0;
+  const current = isError ? 0 : Number(display.replace(',', '.')) || 0;
   const reverse = reversePlan({ target: revTarget, saved: revSaved, months: revMonths });
+  const expression =
+    accumulator !== null && pending !== null ? `${show(accumulator)} ${pending}` : '';
 
   return (
     <section className="calc" role="region" aria-label={isEn ? 'Quick calculator' : 'Kalkulator cepat'}>
       <div className="calc-head">
-        <span className="calc-title">{isEn ? 'Quick Calculator' : 'Kalkulator'}</span>
-        {onUseNumber !== undefined && mode === 'standar' && (
-          <button
-            type="button"
-            className="btn btn-sm btn-ghost btn-use-number"
-            disabled={current <= 0}
-            onClick={() => onUseNumber(current)}
-          >
-            {isEn ? 'Use number' : 'Pakai angka'}
-          </button>
-        )}
+        <div className="calc-head-title">
+          <span className="calc-head-icon" aria-hidden="true">
+            <CalcIcon />
+          </span>
+          <span className="calc-title">{isEn ? 'Quick Calculator' : 'Kalkulator'}</span>
+        </div>
+        <div className="calc-head-actions">
+          {onUseNumber !== undefined && mode === 'standar' && (
+            <button
+              type="button"
+              className="btn btn-sm btn-ghost btn-use-number"
+              disabled={current <= 0}
+              onClick={() => onUseNumber(current)}
+            >
+              {isEn ? 'Use number' : 'Pakai angka'}
+            </button>
+          )}
+          {onClose && (
+            <button
+              type="button"
+              className="calc-close-btn"
+              aria-label={isEn ? 'Close calculator' : 'Tutup kalkulator'}
+              onClick={onClose}
+            >
+              <CloseIcon />
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="calc-tabs" role="tablist">
@@ -201,23 +228,29 @@ export function Calculator({ onUseNumber, lang = 'id' }: CalculatorProps) {
         </div>
       ) : (
         <>
-          <div className="calc-display" aria-live="polite">
-            {display}
+          <div className={`calc-display${isError ? ' calc-display-error' : ''}`} aria-live="polite">
+            {expression && <span className="calc-display-expr">{expression}</span>}
+            <span className="calc-display-value">{display}</span>
           </div>
           <div className="calc-keys">
-            {KEYS.flat().map((key) => (
-              <button
-                key={key}
-                type="button"
-                className={`calc-key${['÷', '×', '−', '+', '='].includes(key) ? ' calc-op' : ''}${
-                  key === 'C' ? ' calc-clear' : ''
-                }`}
-                data-key={key}
-                onClick={() => press(key)}
-              >
-                {key}
-              </button>
-            ))}
+            {KEYS.flat().map((key) => {
+              const isEq = key === '=';
+              const isOp = ['÷', '×', '−', '+'].includes(key);
+              const isClear = key === 'C';
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  className={`calc-key${isOp ? ' calc-op' : ''}${isEq ? ' calc-eq' : ''}${
+                    isClear ? ' calc-clear' : ''
+                  }`}
+                  data-key={key}
+                  onClick={() => press(key)}
+                >
+                  {key}
+                </button>
+              );
+            })}
           </div>
         </>
       )}
